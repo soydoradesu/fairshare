@@ -30,7 +30,7 @@ nav button[aria-current]:after{content:'';position:absolute;bottom:-1px;height:3
 .space svg:last-child,.control svg:last-child,small svg.lucide{width:16px;height:16px}
 main{min-height:calc(100vh - 176px)}
 .hero{display:flex;position:relative;align-items:center;padding:48px 0 36px}
-.hero-art{position:absolute;right:1%;width:48%;overflow:visible;z-index:-1}
+.hero-art{position:absolute;right:1%;width:48%;overflow:hidden;z-index:-1}
 .kicker{display:flex;align-items:center;gap:9px;font-size:12px;text-transform:uppercase;letter-spacing:1.65px;font-weight:720;color:var(--accent);margin:0 0 16px 5px}
 .kicker span{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px #e8e5ff}
 h1{font-size:clamp(29px,3vw,39px);letter-spacing:-.044em;font-weight:730;overflow-wrap:anywhere}
@@ -236,7 +236,6 @@ dialog .pair label{margin:0 0 12px}
  .space{padding:0 8px;gap:6px}
  .space span{max-width:85px}
  .brand{font-size:18px}
- .hero-art{overflow:hidden}
  .axis{font-size:10px}
  .metrics .tile{display:none}
 }
