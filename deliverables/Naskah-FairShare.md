@@ -2,7 +2,7 @@
 
 **Durasi total 600 detik.** Waktu mencakup perpindahan tampilan dan interaksi langsung. Satu orang dapat membawakan semua bagian. Untuk lima pembicara, bagi peran menurut huruf A–E. Gunakan nama dan NPM dari metadata kelompok saat sudah lengkap.
 
-**Persiapan rekaman 20 Desember 2026, WIB.** Uji URL HTTPS dan kedua repositori sebelum merekam. Siapkan peramban biasa serta jendela privat kosong. Tutup notifikasi, terminal, panel cookie, identitas akun AWS dan URL sesi lab. Jika AWS belum teruji, jalankan aplikasi lokal dan sebutkan statusnya. Gunakan tangkapan layar yang tersedia di folder screenshots saat koneksi gagal. Jika gambar belum tersedia, buka simulasi lokal. Jangan gunakan angka contoh untuk melaporkan hasil GitHub langsung.
+**Persiapan rekaman 20 Desember 2026, WIB.** Deployment AWS belum dilakukan. Gunakan aplikasi lokal dengan data GitHub historis atau tangkapan layar di `deliverables/screenshots/lokal`. Jangan menyebut bukti lokal sebagai deployment cloud. Tutup notifikasi dan hindari memperlihatkan identitas atau kredensial akun AWS.
 
 ## 00:00–00:40 · A · Slide 1 · Pembukaan (40 detik)
 
@@ -24,23 +24,23 @@ Pada rancangan AWS, satu alamat HTTPS di API Gateway melayani antarmuka dan API.
 
 ## 02:55–04:15 · C · Slide 4 · Demo langsung (80 detik)
 
-*Buka aplikasi, beri nama ruang kerja “Demo kelas”, lalu tunjukkan tombol BaKet dan baket-mobile. Cadangan menggunakan landing.png.*
+*Buka aplikasi lokal, beri nama ruang kerja “Demo kelas”, lalu tunjukkan tombol BaKet dan baket-mobile. Cadangan menggunakan landing.png.*
 
 Di sini kita bisa menempelkan URL repositori publik. Untuk repositori umum, sistem memakai 30 hari terakhir. Hari ini kita memilih dua contoh dari PBP-F-F01. Kita gunakan tombol Analisis keduanya, sehingga FairShare memproses BaKet dan baket-mobile secara berurutan.
 
-*Jalankan analisis. Jika layanan gagal, tunjukkan pesan lalu aktifkan Data simulasi dan jelaskan perpindahannya.*
+*Hasil GitHub langsung tersimpan pada cache lokal. Jika koneksi API tidak tersedia saat rekaman, tunjukkan dashboard.png dan jelaskan bahwa tangkapan tersebut berasal dari sinkronisasi asli sebelumnya. Jangan menggantinya dengan angka fixture tanpa menyebut simulasi.*
 
 Perhatikan tanggal awal dan akhir. Sistem membaca commit terakhir pada cabang main, memilih tanggal yang paling akhir, kemudian menghitung mundur 89 hari agar kedua batas masuk dalam 90 hari kalender UTC. Dengan cara ini kita bisa meninjau proyek historis pada periode yang sama. Kotak tanggal manual memungkinkan kita menguji periode lain.
 
 ## 04:15–05:40 · C · Slide 5 · Hasil (85 detik)
 
-*Buka setiap tab lalu kembali ke Gabungan. Sebutkan nilai aktual pada layar, termasuk waktu sinkronisasi dan batas sampel. Cadangan menggunakan dashboard.png.*
+*Buka setiap tab lalu kembali ke Gabungan. Sebutkan nilai dan batas sampel yang tampil. Cadangan menggunakan dashboard.png.*
 
-Kita lihat sumber pertama, lalu sumber kedua. Periksa apakah ada pesan hasil parsial atau sampel terpotong. Jika ada, total ini hanya mencakup bagian yang berhasil diambil. Saat membuka Gabungan, kita bisa mencari hari paling aktif pada grafik dan memeriksa rinciannya pada tabel.
+Sinkronisasi lokal dari GitHub pada 12 Desember 2026 memuat 300 commit BaKet dan 142 commit baket-mobile. Sampel BaKet mencapai batas 300 dan terpotong. Gabungan menampilkan 442 SHA unik, 5 identitas akun GitHub, 26 hari aktif dan 230 merge pada 24 September hingga 22 Desember 2024 UTC. Angka akun ini tidak menunjukkan siapa yang menjadi anggota kelompok penyusun.
 
-*Gunakan angka berikut hanya untuk slide simulasi.*
+Uji otomatis memakai fixture terpisah dengan 164 commit web dan 103 commit seluler. Satu SHA muncul di kedua sisi sehingga total uniknya 266. Akun rekaan rimba memiliki 78 commit atau 29,3 persen. Hasil itu hanya menunjukkan bahwa deduplikasi bekerja; angka tersebut bukan data GitHub asli.
 
-Di contoh buatan ini ada 164 commit web dan 103 commit seluler. Satu SHA muncul di kedua sisi sehingga total uniknya 266. Akun rekaan rimba memiliki 78 commit. Ketika kita membaginya dengan 266, porsinya 29,3 persen. Penyebut itu mencakup bot dan penulis tanpa akun. Kita juga melihat 24 merge yang sudah termasuk dalam total. Metrik tersebut menjelaskan frekuensi pencatatan perubahan. Kita masih perlu membaca konteks pekerjaan sebelum membahas kontribusi anggota.
+Tabel kontributor memakai seluruh SHA unik sebagai penyebut, termasuk bot dan commit tanpa akun terhubung. Dua ratus tiga puluh merge sudah masuk ke total 442. Jadi, persentase menjelaskan bagian dari sampel yang tercatat pada sebuah akun. Angka itu tidak mengukur jam kerja, mutu kontribusi, ataupun siapa yang sebenarnya mengerjakan tugas dalam kelompok.
 
 ## 05:40–06:55 · D · Slide 6 · Pekerjaan nonkode (75 detik)
 
@@ -64,11 +64,13 @@ Untuk rentang ini tidak ada commit simulasi. Hasil kosong berbeda dari kegagalan
 
 ## 08:10–09:20 · E · Slide 8 · Verifikasi (70 detik)
 
-*Tunjukkan hasil uji tanpa identitas akun. Jika deployment berhasil, tampilkan domain HTTPS proyek, hasil muat ulang, serta metrik atau log CloudWatch yang sudah disamarkan. Hanya klaim bukti yang terlihat. Saat AWS belum tersedia, gunakan narasi lokal di bawah ini.*
+*Tunjukkan hasil uji otomatis, tangkapan desktop/mobile dan bukti sinkronisasi lokal. Jangan mengklaim URL HTTPS atau log CloudWatch karena deployment belum dilakukan.*
 
 Pengujian lokal mencakup perhitungan SHA, pembacaan halaman GitHub, cache, data kosong, dan kegagalan salah satu sumber. Pengujian API juga memeriksa bahwa sesi lain tidak bisa mengubah catatan kita. Untuk menguji penanganan kuota, kami menggunakan respons GitHub buatan supaya tidak membebani layanan sebenarnya.
 
-Secara terpisah, kami mengambil seratus commit terbaru dari setiap repositori melalui konektor GitHub. Sampel itu memuat dua ratus SHA unik. Server lokal sendiri belum berhasil terhubung ke GitHub. Untuk mengonfirmasi deployment, kami masih perlu membuka URL AWS, mengulangi analisis, menyimpan catatan, dan menguji persistensi setelah memuat ulang halaman. Kami juga perlu mencocokkan waktu permintaan dengan log tanpa memperlihatkan data rahasia.
+Server lokal berhasil membaca dua repositori langsung dari GitHub. Browser Waterfox memeriksa tampilan desktop dan mobile, catatan Nonkode, Histori setelah reload dan rincian kontributor pada kartu mobile. Lima belas tes otomatis, lint, typecheck dan build lulus. Playwright Chromium gagal dimulai karena pembatasan MachPortRendezvous pada sandbox macOS.
+
+AWS CLI 2.43.7 sudah terpasang, tetapi profil `academy` belum terlihat pada konfigurasi CLI. Karena itu STS, validasi CloudFormation melalui AWS, endpoint publik dan persistensi DynamoDB belum teruji. Estimasi demo sekitar USD 0,02 per bulan untuk 1.000 request dengan fungsi 256 MB berdurasi rata-rata tiga detik. Beban publik konstan 4 request per detik dengan lima Lambda penuh dapat melampaui USD 64 per bulan, sebelum transfer data dan biaya lain. Saldo lab terakhir yang dilaporkan adalah USD 29. Deployment memerlukan persetujuan biaya dan profil Academy yang dapat diakses.
 
 ## 09:20–10:00 · E · Slide 9 · Penutup (40 detik)
 

@@ -1,3 +1,7 @@
 [
-  ["Aplikasi lokal", "15 uji lulus. Sembilan menguji logika server, empat memeriksa hasil render React di server dan dua memeriksa handler HTTP API v2, termasuk cookie dan data biner." ]
+  ["Uji otomatis", "Lulus. 15 tes mencakup logika analitik dan API, paginasi, cache, isolasi sesi, CRUD, handler HTTP API v2, cookie dan respons biner. Lint, typecheck, serta build lulus."],
+  ["Browser Waterfox", "Lulus pada aplikasi lokal melalui browser Waterfox. Alur landing, analisis dua repo, dashboard, tambah/edit/hapus nonkode, histori setelah reload dan viewport mobile sempit sudah dicek. Playwright Chromium gagal di tingkat sandbox macOS (MachPortRendezvous)."],
+  ["GitHub langsung di aplikasi", "Berhasil pada 12 Desember 2026 UTC melalui API publik GitHub. BaKet: 300 commit tersimpan, sampel terpotong pada batas 300. baket-mobile: 142 commit, tidak terpotong. Gabungan: 442 SHA unik, 5 identitas akun GitHub, 26 hari aktif dan 230 merge. Periode 24 September–22 Desember 2024. Data bersifat historis dan tidak mengidentifikasi anggota kelompok penyusun."],
+  ["AWS preflight", "AWS CLI 2.43.7 tersedia. AWS CLI hanya menemukan profil default; profil academy yang diminta tidak ditemukan. STS gagal sebelum respons layanan. Tidak ada deployment atau bukti endpoint AWS."],
+  ["GitHub remote", "Repository privat soydoradesu/fairshare sudah dibuat. Seluruh riwayat berurutan tetap ada di .history.git lokal. Push belum berhasil: gh auth status menunjukkan token tidak valid dan percobaan git push gagal mencari host GitHub dari shell."]
 ]

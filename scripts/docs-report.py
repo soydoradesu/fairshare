@@ -17,7 +17,7 @@ team = json.loads(meta.read_text())
 assert 0 < len(team['anggota']) <= 5
 dest = Path('deliverables') if meta.name == 'identitas.json' else Path('.private')
 dest.mkdir(exist_ok=True)
-shots = Path('deliverables/screenshots/lokal-simulasi')
+shots = Path('deliverables/screenshots/lokal')
 d = Document()
 d.core_properties.author = 'Kelompok ' + team['kelompok']
 d.core_properties.title = 'FairShare dan kontribusi tim perangkat lunak'
@@ -113,7 +113,7 @@ p('FairShare dan kontribusi tim perangkat lunak','Title')
 p(f"Kelompok {team['kelompok']}     Kelas {team['kelas']}     Dosen pengampu {team['dosen']}")
 table([['Nama anggota','Nomor Pokok Mahasiswa'],*team['anggota']],[3.5,3])
 h('Abstrak')
-p('FairShare merangkum aktivitas GitHub lintas repositori dan menyediakan catatan terpisah untuk pekerjaan nonkode. Penelitian ini menguji cara menghitung commit yang muncul di dua repositori serta cara membatasi akses ke catatan pribadi. Sampel GitHub dari dua repositori memuat 200 SHA unik dari 200 kemunculan. Pada simulasi yang sengaja memuat duplikasi, sistem menemukan 266 commit unik dari 267 kemunculan. Akses GitHub dari server lokal dan penerapan di AWS masih memerlukan verifikasi.')
+p('FairShare merangkum aktivitas GitHub lintas repositori dan menyediakan catatan terpisah untuk pekerjaan nonkode. Aplikasi lokal berhasil mengambil data publik dari PBP-F-F01/BaKet dan PBP-F-F01/baket-mobile. Sampel mencakup 442 SHA unik, 5 identitas akun GitHub, 26 hari aktif dan 230 merge pada 24 September–22 Desember 2024. BaKet mencapai batas sampel 300 commit; hasil itu bukan keseluruhan riwayat. Lint, typecheck, build, 15 tes otomatis dan pemeriksaan browser desktop serta mobile lulus. Deployment AWS belum dilakukan karena profil academy belum tersedia pada konfigurasi CLI yang terdeteksi.')
 h('1. Latar belakang dan tujuan')
 p('Satu tim dapat memelihara aplikasi web dan seluler dalam repositori berbeda. Penjumlahan langsung berisiko menghitung commit yang sama dua kali. Di sisi lain, anggota yang menguji antarmuka atau memandu wawancara pengguna mungkin tidak menghasilkan commit sama sekali.')
 p('Tujuan proyek ini adalah menyediakan satu periode pembanding, menghindari hitungan ganda, dan memberi ruang untuk mencatat kegiatan di luar GitHub. Tim dapat memakai hasilnya saat membahas pembagian tugas dengan tetap mempertimbangkan konteks tiap pekerjaan.')
@@ -138,46 +138,51 @@ h('Pengambilan dan atribusi')
 p('Setelah memeriksa URL, server hanya meminta metadata dan daftar commit dari api.github.com [1]. Server memproses repositori secara berurutan dan membaca hingga tiga halaman yang masing-masing memuat maksimal 100 commit [2]. Tautan halaman berikutnya setelah batas ini memicu peringatan sampel terpotong. Jika hanya satu sumber berhasil, dasbor menandai hasil parsial.')
 p('Tanggal berasal dari waktu committer dalam UTC. Sistem memakai ID akun author untuk menyatukan akun lintas repositori. Setiap SHA tanpa akun tetap terpisah. Commit dengan lebih dari satu induk termasuk merge. Sistem tidak menyimpan alamat surel maupun isi kode.')
 h('Sampel publik dan pembanding simulasi')
-p('Konektor GitHub mengambil 100 commit terbaru per repositori menurut waktu committer. Pada 22 Desember 2024, waktu terbaru BaKet adalah 19.11.30 UTC dan baket-mobile 16.54.34 UTC. Fungsi agregasi menemukan 200 SHA unik untuk 24 September–22 Desember 2024. Tabel berikut memakai simulasi terpisah untuk menguji SHA ganda.')
-table([['Simulasi','Perhitungan dan hasil'],['BaKet dan baket-mobile','BaKet memuat 164 commit. Sampel seluler memuat 103 commit.'],['Gabungan','Satu SHA muncul di keduanya. Total unik = 164 + 103 − 1 = 266, termasuk 24 merge.'],['Atribusi','Enam akun pengguna mencatat 241 commit. Bot mencatat 16 dan 9 commit tidak terhubung ke akun.'],['Contoh porsi','Akun rekaan rimba mencatat 78 dari 266 commit unik, sehingga porsinya 29,3% setelah pembulatan.']],[1.85,4.65])
-h('Interpretasi')
-p('Porsi akun memakai seluruh commit unik sebagai penyebut, termasuk bot dan penulis tanpa akun.')
+p('Pada sinkronisasi lokal 12 Desember 2026 UTC, BaKet memuat 300 commit dan tanda sampelnya menunjukkan bahwa halaman berikutnya tersedia. baket-mobile memuat 142 commit tanpa pemotongan. Gabungan aplikasi menampilkan 442 SHA unik, 5 identitas akun GitHub, 26 hari aktif dan 230 merge. Angka akun tidak menunjukkan siapa yang menjadi anggota kelompok penyusun. Tabel berikut memisahkan hasil langsung dari fixture simulasi yang dipakai untuk menguji deduplikasi.')
+table([['Sumber','Perhitungan dan cakupan'],['GitHub langsung: BaKet','300 commit tersimpan. Sampel mencapai batas 300 dan terpotong.'],['GitHub langsung: baket-mobile','142 commit tersimpan. Sampel tidak terpotong.'],['Gabungan langsung','442 SHA unik dalam periode 24 September–22 Desember 2024 UTC. Terdapat 5 akun, 26 hari aktif dan 230 merge.'],['Fixture pengujian','164 + 103 commit dengan satu SHA bersama = 266 SHA unik. Akun rekaan rimba memiliki 78/266 atau 29,3%.']],[1.85,4.65])
 
 if all((shots/(f+'.png')).exists() for f in ['landing','dashboard','nonkode','histori']):
     page('5. Antarmuka analisis lokal')
     figure(shots/'landing.png','Gambar 2. Halaman awal lokal menawarkan analisis satu repositori atau kedua contoh.',3.3)
-    figure(shots/'dashboard.png','Gambar 3. Dasbor lokal menampilkan simulasi BaKet dan baket-mobile pada periode yang sama.',4.2)
+    figure(shots/'dashboard.png','Gambar 3. Dasbor lokal menampilkan data GitHub asli. Sampel BaKet mencapai batas 300; baket-mobile memuat 142 commit.',4.2)
     page('6. Catatan dan histori lokal')
     figure(shots/'nonkode.png','Gambar 4. Pengguna mencatat kegiatan nonkode sebagai laporan mandiri di aplikasi lokal.',3.5)
     figure(shots/'histori.png','Gambar 5. Histori lokal memisahkan hasil analisis menurut ruang kerja.',3.5)
+    page('Tampilan pada viewport ponsel')
+    figure(shots/'dashboard-mobile.png','Gambar 6. Dasbor mobile mengubah rincian kontributor menjadi kartu yang terbaca pada layar sempit.',3.1)
+    figure(shots/'nonkode-mobile.png','Gambar 7. Halaman Nonkode pada viewport ponsel setelah pengujian aktivitas.',3.1)
 else:
     page('5. Antarmuka dan alur penggunaan')
-    p('Tangkapan layar belum tersedia. Uraian berikut menjelaskan alur pada implementasi lokal.')
+    p('Tangkapan layar lokal belum lengkap. Uraian berikut menjelaskan alur pada implementasi lokal.')
     h('Analisis dua repositori')
-    p('Pada halaman awal, pilihan Analisis keduanya menjalankan analisis gabungan. Untuk latihan tanpa jaringan, pengguna mengaktifkan Data simulasi sebelum memulai. Dasbor memberi label khusus pada hasil simulasi. Tab masing-masing repositori memungkinkan pengguna memeriksa ukuran sampel sebelum beralih ke Gabungan.')
+    p('Pada halaman awal, pilihan Analisis keduanya menjalankan analisis gabungan. Jika tanpa jaringan, pengguna mengaktifkan Data simulasi sebelum memulai. Dasbor memberi label khusus pada hasil simulasi. Tab tiap repositori memperlihatkan ukuran sampel sebelum pengguna beralih ke Gabungan.')
     h('6. Catatan dan histori')
     p('Ruang kerja menampung hasil analisis dan laporan mandiri. Pengguna dapat membuka hasil lama dari histori tanpa perlu menjalankan permintaan GitHub baru.')
 
-    h('Bukti pada tingkat API')
-    p('Uji integrasi pada server/api.test.ts menggunakan dua sesi terpisah, A dan B. Pengujian menjalankan handler dengan SQLite dalam memori. Tabel berikut merangkum hasil yang teramati pada pengujian lokal.')
-    table([['Operasi', 'Hasil'],['Tambah dan ubah', 'Sesi A menambah kegiatan Survei pada kategori Riset selama 1,5 jam. Perubahan menjadi 2 jam tersimpan.'],['Akses sesi lain', 'Permintaan PUT dan DELETE dari sesi B terhadap catatan A menghasilkan HTTP 404. Histori dan aktivitas B tetap kosong.'],['Baca ulang', 'Setelah analisis dua contoh, GET /api/state pada sesi A mengembalikan 266 commit simulasi dan catatan 2 jam.'],['Hapus', 'Setelah sesi A menghapus catatannya, daftar aktivitas kembali kosong.']],[1.55,4.95])
-    h('Batas verifikasi')
-    p('Hasil di atas membuktikan perilaku handler dalam proses pengujian. Validasi melalui peramban desktop dan seluler masih diperlukan untuk menilai tata letak, interaksi formulir serta persistensi sesi setelah memuat ulang halaman.')
+    p('Laporan pengujian otomatis mencantumkan hasil handler dan isolasi sesi. Pemeriksaan browser Waterfox juga mencakup desktop dan viewport mobile sempit: analisis langsung dua repositori, catatan Nonkode, Histori setelah memuat ulang, serta rincian kontributor dalam kartu pada ponsel.')
 
 page('7. Isolasi ruang kerja dan hasil pengujian')
 p('Server membuat sesi acak dan memakai cookie HttpOnly serta SameSite. Pada HTTPS di AWS, atribut Secure membatasi pengiriman cookie. Setiap perubahan memerlukan header X-FairShare. Server memilih data ruang kerja berdasarkan sesi. Cache bersama hanya memuat data publik. Jika pengguna kehilangan cookie, akses ke histori lama turut hilang.')
 p('Formulir pekerjaan nonkode mencatat nama, tanggal, kategori, durasi dan judul aktivitas. Pengguna dapat memperbarui atau menghapus laporan setelah memeriksanya. Rekap jam per orang dan per kategori berdiri sendiri. Pengguna sebaiknya menghindari informasi sensitif.')
-table([['Skenario','Hasil dan cakupan'],['Gabungan simulasi','Lulus. Satu SHA bersama hanya dihitung sekali. Puncak harian mencapai 10 commit pada 4 Desember 2024.'],['Periode kosong','Rentang 1–7 Januari 2020 menghasilkan nol commit pada simulasi dan pada sampel publik yang sama.'],*json.loads(Path('docs/pengujian.json').read_text()),['GitHub langsung','Server lokal gagal terhubung. Konektor terpisah memberi sampel publik, bukan keseluruhan riwayat.'],['AWS Academy','Belum ada bukti endpoint HTTPS, persistensi DynamoDB, atau log CloudWatch dari deployment aktif.']],[1.6,4.9])
-h('8. Keterbatasan dan kesimpulan')
+table([['Skenario','Hasil dan cakupan'],['Gabungan simulasi','Lulus. Satu SHA bersama dihitung sekali. Puncak harian mencapai 10 commit pada 4 Desember 2024.'],['Periode kosong','Rentang 1–7 Januari 2020 menghasilkan nol commit simulasi.'],*json.loads(Path('docs/pengujian.json').read_text()),['AWS Academy','Belum ada endpoint HTTPS, persistensi DynamoDB, atau log CloudWatch dari deployment.']],[1.6,4.9])
+page('8. Keterbatasan dan kesimpulan')
 p('Simulasi mengonfirmasi bahwa sistem dapat menghitung SHA lintas repositori tanpa menggandakan total. Batas halaman dapat mengecilkan jumlah yang teramati. Anggota yang tidak muncul tetap mungkin bekerja. Frekuensi commit tidak mengukur durasi, mutu pekerjaan, atau keadilan.')
-p('Sebelum demo cloud, tim perlu memeriksa anggaran lab, menguji URL publik dan kedua repositori, lalu memastikan histori bertahan setelah memuat ulang halaman. CloudFormation membatasi laju API pada 4 permintaan per detik dengan kapasitas lonjakan 10 dan maksimal 5 eksekusi Lambda bersamaan. Paket di S3 privat kedaluwarsa setelah 7 hari dan log memiliki retensi 3 hari. Menghapus stack berisiko menghilangkan data.')
+h('Pra-estimasi AWS di us-east-1')
+p('Estimasi berikut memakai harga publik AWS untuk HTTP API, Lambda, DynamoDB, S3 dan CloudWatch [6]–[10], tanpa mengandalkan kredit atau Free Tier. Skenario demo mengasumsikan 1.000 panggilan HTTP API per bulan, Lambda 256 MB dengan waktu rata-rata 3 detik, sekitar 1.000 unit baca dan tulis DynamoDB, paket 100 MB disimpan 7 hari, log 10 MB dan transfer keluar 10 MB. Perkiraannya sekitar USD 0,02 untuk sebulan. Angka aktual bergantung pada durasi fungsi, ukuran respons, log dan tarif akun.')
+table([['Skenario','Asumsi dan biaya terhitung'],['Demo kelas','1.000 request API: USD 0,001; Lambda requests dan 750 GB-second: sekitar USD 0,013; 1.000 baca dan tulis: USD 0,001; S3, log dan transfer kecil. Total kira-kira USD 0,02/bulan.'],['Lalu lintas publik terus-menerus','API Gateway 4 request/detik selama 30 hari: 10,368 juta request atau USD 10,37. Lima eksekusi Lambda 256 MB yang berjalan penuh 26 detik: USD 54 durasi dan sekitar USD 0,10 request. Subtotal lebih dari USD 64,47/bulan, sebelum transfer data, DynamoDB dan log.']],[1.65,4.85])
+p('Skenario lalu lintas terus-menerus dapat melampaui saldo USD 29. Throttling membatasi laju, tetapi tidak menetapkan batas tagihan total. Profil academy belum tersedia, sehingga estimasi ini bukan persetujuan provisioning. Sebelum membuat stack, pemilik anggaran perlu menyetujui biaya dan menerima batas biaya publik tersebut. Bila perlu, turunkan batas API dan Lambda sebelum deploy. Stack merancang batas API 4 permintaan per detik dengan burst 10 dan maksimal 5 eksekusi Lambda bersamaan. Paket di S3 privat kedaluwarsa setelah 7 hari; log memiliki retensi 3 hari. Menghapus stack berisiko menghilangkan data.')
 h('Referensi resmi')
 for label,url in [
     ('[1] GitHub. REST API endpoints for commits.','https://docs.github.com/en/rest/commits/commits'),
     ('[2] GitHub. Using pagination in the REST API.','https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api'),
     ('[3] AWS. Create AWS Lambda proxy integrations for HTTP APIs in API Gateway.','https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html'),
     ('[4] Node.js. SQLite, Class DatabaseSync.','https://nodejs.org/api/sqlite.html'),
-    ('[5] AWS. DynamoDB on-demand capacity mode.','https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html')]:
+    ('[5] AWS. DynamoDB on-demand capacity mode.','https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html'),
+    ('[6] AWS. API Gateway pricing.','https://aws.amazon.com/api-gateway/pricing/'),
+    ('[7] AWS. Lambda pricing.','https://aws.amazon.com/lambda/pricing/'),
+    ('[8] AWS. DynamoDB pricing.','https://aws.amazon.com/dynamodb/pricing/'),
+    ('[9] AWS. S3 pricing.','https://aws.amazon.com/s3/pricing/'),
+    ('[10] AWS. CloudWatch pricing.','https://aws.amazon.com/cloudwatch/pricing/')]:
     ref(label,url)
 file=dest/'Laporan-FairShare.docx'
 d.save(file)

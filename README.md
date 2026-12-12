@@ -53,7 +53,7 @@ FIXTURE=1 node scripts/smoke.mjs
 FIXTURE=1 npm run e2e
 ```
 
-Tes membangun aplikasi dan memeriksa analitik, kegagalan upstream tiruan, SQLite, isolasi, CRUD, render React di server, MIME, byte font dan cookie Lambda. Smoke memeriksa kedua repo dan dua sesi. Playwright memakai konteks baru pada lebar 1440 dan 390, membuat catatan contoh, memuat ulang, mengubah dan menghapus catatan. Screenshot tersimpan di deliverables/screenshots/{lokal,cloud} dengan akhiran -simulasi untuk fixture. Tinjau sebelum dibagikan.
+Tes otomatis membangun aplikasi dan memeriksa analitik, kegagalan upstream tiruan, SQLite, isolasi, CRUD, render React di server, MIME, byte font dan cookie Lambda. Smoke memeriksa kedua repo dan dua sesi. Sesi ini juga memeriksa aplikasi lokal melalui Waterfox pada layar desktop dan viewport ponsel, termasuk analisis GitHub langsung, catatan nonkode dan histori sesudah reload. Chromium Playwright terhalang sandbox macOS. Screenshot asli berada di `deliverables/screenshots/lokal`; folder itu berisi data GitHub historis, bukan bukti deployment.
 
 ## AWS Academy
 
@@ -71,6 +71,8 @@ Check memeriksa STS tanpa menampilkan identitas dan meminta validasi template. D
 
 Biaya dapat muncul dari permintaan publik, durasi Lambda, baca/tulis dan penyimpanan DynamoDB, paket S3, transfer dan log. Throttling bukan batas biaya total. Resource bertahan antar sesi. Menjelang rekaman, Start Lab, segarkan profil, jalankan check, periksa stack dan jalankan kembali `node scripts/smoke.mjs URL`. Deploy ulang hanya bila perlu. Jika lab menolak reserved concurrency, LabRole, S3 atau layanan lain, periksa Events stack dan kuota bersama pengajar. Jangan menaikkan batas, mengubah IAM atau membuat stack kedua. Alternatif setelah evaluasi izin dan biaya adalah satu EC2 micro On-Demand dengan LabInstanceProfile, gp3 kecil, SQLite persisten dan HTTPS. Belum diimplementasikan.
 
+Pra-estimasi di us-east-1: sekitar USD 0,02 untuk 1.000 request HTTP API per bulan, Lambda 256 MB dengan durasi rata-rata tiga detik, pemakaian DynamoDB kecil, paket 100 MB yang disimpan 7 hari, 10 MB log dan transfer keluar 10 MB. Bila trafik mencapai 4 request/detik selama 30 hari dan lima Lambda tetap berjalan sampai batas timeout 26 detik, komponen API dan Lambda saja dapat melebihi USD 64,47 per bulan. Skenario kedua melampaui saldo lab USD 29. Ini bukan batas biaya atau penawaran tetap. Referensi: [API Gateway](https://aws.amazon.com/api-gateway/pricing/), [Lambda](https://aws.amazon.com/lambda/pricing/), [DynamoDB](https://aws.amazon.com/dynamodb/pricing/), [S3](https://aws.amazon.com/s3/pricing/) dan [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/). Persetujuan biaya harus datang sebelum provisioning.
+
 **Cleanup destruktif** hanya dengan persetujuan setelah menyimpan bukti. Perintah `bash scripts/aws.sh cleanup HAPUS-fairshare` mengosongkan prefix paket dan menghapus stack termasuk data, sesi, log dan endpoint. Cek status akhir di CloudFormation. Jangan gunakan untuk memperbarui aplikasi.
 
 ## Kendala umum
@@ -83,9 +85,11 @@ Biaya dapat muncul dari permintaan publik, durasi Lambda, baca/tulis dan penyimp
 ## Luaran dan daftar periksa
 
 - [x] Scaffold, analitik, workspace, histori, UI, CRUD dan simulasi.
-- [x] Lint, typecheck, build, 15 tes, ZIP, diagram dan pemeriksaan sampel konektor GitHub. Sampel 100 SHA per repo pada 24 September–22 Desember 2024 menghasilkan 200 SHA unik. Ini belum membuktikan keseluruhan alur REST aplikasi.
-- [x] Draf [laporan](deliverables/Laporan-FairShare.pdf), [DOCX](deliverables/Laporan-FairShare.docx), [slide](deliverables/Presentasi-FairShare.pptx) dan [naskah](deliverables/Naskah-FairShare.md).
-- [ ] Sinkronisasi privat, STS, deploy, smoke live, browser desktop dan mobile, screenshot dan pemeriksaan log.
-- [ ] Lengkapi identitas dengan salinan lokal docs/identitas.json bernama docs/identitas.local.json. Regenerasi laporan dengan python3 scripts/docs-report.py (python-docx, Pillow dan LibreOffice). Generator slide memerlukan runtime presentasi Codex, SKILL_DIR ke skill presentations dan RUNTIME_PYTHON. Hasil berisi identitas lokal masuk .private. Perbarui status, caption dan bukti cloud secara eksplisit sebelum finalisasi. Jangan publikasikan rekaman atau mengumpulkan tugas otomatis.
+- [x] Lint, typecheck, build, 15 tes dan sinkronisasi REST aplikasi lokal dengan data GitHub asli. Sampel menghasilkan 442 SHA unik; BaKet mencapai batas 300 dan baket-mobile memuat 142.
+- [x] Browser desktop dan mobile, termasuk alur nonkode, histori setelah reload dan screenshot lokal.
+- [ ] Push seluruh riwayat berurutan ke repository privat `soydoradesu/fairshare`; autentikasi CLI lokal perlu dipulihkan.
+- [ ] STS profil `academy`, validasi CloudFormation melalui AWS, persetujuan biaya, deployment, smoke test cloud dan bukti log.
+- [x] Draf [laporan](deliverables/Laporan-FairShare.pdf), [DOCX](deliverables/Laporan-FairShare.docx), [slide](deliverables/Presentasi-FairShare.pptx) dan [naskah](deliverables/Naskah-FairShare.md). Status draft diperbarui setelah generator berhasil dijalankan.
+- [ ] Isi identitas dari `docs/identitas.local.json` sebelum pengumpulan. Hasil beridentitas masuk `.private`. Jangan publikasikan rekaman atau mengumpulkan tugas otomatis.
 
 Rujukan teknis tersedia di [GitHub REST](https://docs.github.com/en/rest/commits/commits#list-commits), [Lambda Node.js](https://docs.aws.amazon.com/lambda/latest/dg/lambda-nodejs.html) dan [HTTP API v2](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html).
