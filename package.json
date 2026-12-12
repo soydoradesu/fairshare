@@ -10,7 +10,7 @@
     "dev": "npm run build && node --env-file-if-exists=.env runtime/local.ts",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "node --test server/*.test.ts",
+    "test": "npm run build && node --test server/*.test.ts tests/*.test.ts",
     "e2e": "node scripts/browser.mjs",
     "bundle": "bash scripts/bundle.sh"
   },

@@ -8,6 +8,7 @@ export async function app(req:Request) {
   try {
     if(path.startsWith('/api/')) return await handle(req)
     if(!['GET','HEAD'].includes(req.method)) return new Response(null,{status:405})
+    if(path.split("/").some(part=>part.startsWith("."))) return new Response(null,{status:404})
     const file=path.startsWith('/assets/')||extname(path)?path:'/index.html'
     const type=types[extname(file)]
     if(!type || !/^\/(assets\/)?[\w.-]+$/.test(file)) return new Response(null,{status:404})
