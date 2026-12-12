@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export AWS_PAGER=''
-academy(){ aws --profile academy --region us-east-1 "$@"; }
+profile="${FAIRSHARE_AWS_PROFILE:-academy}"
+academy(){
+  if [[ "$profile" == default ]]; then
+    aws --region us-east-1 "$@"
+  else
+    aws --profile "$profile" --region us-east-1 "$@"
+  fi
+}
 cf(){ academy cloudformation "$@"; }
 output(){ cf describe-stacks --stack-name fairshare --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue | [0]" --output text; }
 deploy(){ cf deploy --stack-name fairshare --template-file infra/stack.yml --no-fail-on-empty-changeset "$@"; }
