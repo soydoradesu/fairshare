@@ -141,9 +141,9 @@ function Breakdown({ stats }: { stats: Stats }) {
                     <b className="initial">{m.login[0]?.toUpperCase()}</b>
                     {m.login}
                   </th>
-                  <td>{m.kind === 'bot' ? 'Bot' : 'Pengguna'}</td>
-                  <td>{m.count}</td>
-                  <td>
+                  <td data-label="Jenis">{m.kind === 'bot' ? 'Bot' : 'Pengguna'}</td>
+                  <td data-label="Commit">{m.count}</td>
+                  <td data-label="Porsi">
                     <meter min="0" max={total} value={m.count} />
                     {share(m.count, total)}
                   </td>
