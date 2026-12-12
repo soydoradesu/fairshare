@@ -1,11 +1,11 @@
 flowchart TB
   B["Peramban · React"] --> L["Lokal · Node.js"]
-  B --> A["Target AWS · API Gateway HTTP API"]
-  A --> F["Lambda · Node.js"]
+  B --> A["AWS aktif · API Gateway HTTP API"]
+  A --> F["Lambda · Node.js · 256 MB"]
   L --> S["SQLite"]
   L --> G["GitHub REST API"]
   F --> G
-  F --> D["DynamoDB"]
-  F --> C["CloudWatch Logs"]
-  classDef target fill:#f5f3ff,stroke:#6651d3,stroke-dasharray:5 3
-  class A,F,D,C target
+  F --> D["DynamoDB · on-demand · TTL"]
+  F --> C["CloudWatch Logs · retensi 3 hari"]
+  classDef deployed fill:#f5f3ff,stroke:#6651d3,stroke-width:2px
+  class A,F,D,C deployed

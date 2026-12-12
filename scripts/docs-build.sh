@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Jalankan dari root repositori di macOS dengan runtime utama Codex.
+# Jalankan dari root repositori di macOS dengan runtime utama Codex. PDF dibuat via LibreOffice atau Apple Pages.
 set -euo pipefail
 RUNTIME_DIR="${RUNTIME_DIR:-$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies}"
 if [[ -z "${SKILL_DIR:-}" ]]; then

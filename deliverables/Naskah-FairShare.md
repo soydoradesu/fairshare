@@ -2,7 +2,7 @@
 
 **Durasi total 600 detik.** Waktu mencakup perpindahan tampilan dan interaksi langsung. Satu orang dapat membawakan semua bagian. Untuk lima pembicara, bagi peran menurut huruf A–E. Gunakan nama dan NPM dari metadata kelompok saat sudah lengkap.
 
-**Persiapan rekaman 20 Desember 2026, WIB.** Deployment AWS belum dilakukan. Gunakan aplikasi lokal dengan data GitHub historis atau tangkapan layar di `deliverables/screenshots/lokal`. Jangan menyebut bukti lokal sebagai deployment cloud. Tutup notifikasi dan hindari memperlihatkan identitas atau kredensial akun AWS.
+**Persiapan demonstrasi deployment AWS, WIB.** Buka [FairShare](https://fhf9n06rxb.execute-api.us-east-1.amazonaws.com/) di Waterfox. Deployment berada di us-east-1 dan telah diuji dengan data GitHub publik. Siapkan screenshot asli di `deliverables/screenshots/cloud` sebagai cadangan. Catatan “Demo Kelas” pada halaman Nonkode adalah data uji sintetis anonim, bukan laporan anggota. Tutup notifikasi dan jangan tampilkan identitas atau kredensial akun AWS.
 
 ## 00:00–00:40 · A · Slide 1 · Pembukaan (40 detik)
 
@@ -16,25 +16,25 @@ Sekarang perhatikan aktivitas pengujian. Satu jam mencoba formulir belum tentu m
 
 ## 01:40–02:55 · B · Slide 3 · Arsitektur (75 detik)
 
-*Tunjukkan jalur lokal dan garis putus-putus di diagram.*
+*Tunjukkan jalur lokal dan deployment AWS aktif pada diagram.*
 
 Pengguna hanya memerlukan peramban untuk membuka tampilan React. Pada mode lokal, Node.js melayani antarmuka dan permintaan API. Sistem menyimpan data di SQLite. Ketika pengguna memasukkan alamat repositori, server memeriksa format URL dan hanya meminta metadata serta daftar commit dari API GitHub. Server tidak menjalankan kode dari repositori.
 
-Pada rancangan AWS, satu alamat HTTPS di API Gateway melayani antarmuka dan API. Lambda menjalankan logika analitik yang sama. DynamoDB menyimpan data ruang kerja dan cache pada kunci terpisah. CloudWatch menampung log operasional. Kami memilih rancangan ini agar tidak perlu memelihara mesin virtual yang terus berjalan. Penggunaan layanan tetap dapat menimbulkan biaya, sehingga tim memeriksa saldo lab dan membatasi permintaan sebelum demonstrasi.
+Deployment aktif memakai satu alamat HTTPS di API Gateway untuk antarmuka dan API. Lambda menjalankan logika analitik yang sama. DynamoDB menyimpan data ruang kerja dan cache pada kunci terpisah. CloudWatch menampung log operasional, sedangkan S3 privat menyimpan paket fungsi untuk pembaruan. Kami memilih rancangan ini agar tidak perlu memelihara mesin virtual yang terus berjalan. Penggunaan layanan menimbulkan biaya, jadi tim menilai estimasi sebelum deployment dan membatasi laju API.
 
 ## 02:55–04:15 · C · Slide 4 · Demo langsung (80 detik)
 
-*Buka aplikasi lokal, beri nama ruang kerja “Demo kelas”, lalu tunjukkan tombol BaKet dan baket-mobile. Cadangan menggunakan landing.png.*
+*Buka endpoint HTTPS produksi. Tunjukkan tombol BaKet dan baket-mobile. Cadangan menggunakan screenshot dashboard cloud.*
 
 Di sini kita bisa menempelkan URL repositori publik. Untuk repositori umum, sistem memakai 30 hari terakhir. Hari ini kita memilih dua contoh dari PBP-F-F01. Kita gunakan tombol Analisis keduanya, sehingga FairShare memproses BaKet dan baket-mobile secara berurutan.
 
-*Hasil GitHub langsung tersimpan pada cache lokal. Jika koneksi API tidak tersedia saat rekaman, tunjukkan dashboard.png dan jelaskan bahwa tangkapan tersebut berasal dari sinkronisasi asli sebelumnya. Jangan menggantinya dengan angka fixture tanpa menyebut simulasi.*
+*Hasil analisis disimpan pada ruang kerja sesi cloud. Jika koneksi API tidak tersedia saat demonstrasi, tunjukkan `dashboard-desktop.png` dan jelaskan bahwa itu tangkapan dari deployment AWS yang sama. Jangan menggantinya dengan angka fixture tanpa menyebut simulasi.*
 
 Perhatikan tanggal awal dan akhir. Sistem membaca commit terakhir pada cabang main, memilih tanggal yang paling akhir, kemudian menghitung mundur 89 hari agar kedua batas masuk dalam 90 hari kalender UTC. Dengan cara ini kita bisa meninjau proyek historis pada periode yang sama. Kotak tanggal manual memungkinkan kita menguji periode lain.
 
 ## 04:15–05:40 · C · Slide 5 · Hasil (85 detik)
 
-*Buka setiap tab lalu kembali ke Gabungan. Sebutkan nilai dan batas sampel yang tampil. Cadangan menggunakan dashboard.png.*
+*Buka setiap tab lalu kembali ke Gabungan. Sebutkan nilai dan batas sampel yang tampil. Cadangan menggunakan screenshot dashboard cloud.*
 
 Sinkronisasi lokal dari GitHub pada 12 Desember 2026 memuat 300 commit BaKet dan 142 commit baket-mobile. Sampel BaKet mencapai batas 300 dan terpotong. Gabungan menampilkan 442 SHA unik, 5 identitas akun GitHub, 26 hari aktif dan 230 merge pada 24 September hingga 22 Desember 2024 UTC. Angka akun ini tidak menunjukkan siapa yang menjadi anggota kelompok penyusun.
 
@@ -44,9 +44,9 @@ Tabel kontributor memakai seluruh SHA unik sebagai penyebut, termasuk bot dan co
 
 ## 05:40–06:55 · D · Slide 6 · Pekerjaan nonkode (75 detik)
 
-*Buka Kontribusi nonkode, pilih Tambah aktivitas. Cadangan menggunakan nonkode.png.*
+*Buka Kontribusi nonkode. Tunjukkan entri sintetis anonim “Demo Kelas · Uji tampilan cloud” yang telah diedit menjadi 1,5 jam. Cadangan menggunakan `nonkode.png`.*
 
-Saya masukkan nama contoh “Sari”, judul “Uji navigasi seluler”, kategori Pengujian, tanggal hari ini, dan durasi satu jam. Sesudah saya simpan, lihat rekap per orang dan kategori. Sekarang saya ubah durasinya menjadi satu setengah jam. Perhatikan bahwa kedua rekap berubah, sementara jumlah commit pada histori tidak berubah.
+Entri contoh ini memakai nama “Demo Kelas”, judul “Uji tampilan cloud” dan kategori Pengujian. Saya membuatnya selama satu jam, lalu mengubah durasi menjadi satu setengah jam. Setelah disimpan, kedua rekap berubah dan catatan bertahan setelah halaman dimuat ulang. Isian ini sengaja sintetis dan anonim untuk menguji CRUD cloud; ini bukan kontribusi anggota kelompok.
 
 *Tambahkan satu catatan percobaan lain. Pilih hapus, batalkan sekali, lalu konfirmasikan penghapusan catatan percobaan.*
 
@@ -54,9 +54,9 @@ Pengguna dapat mengoreksi catatan yang keliru. Setiap isian merupakan laporan ma
 
 ## 06:55–08:10 · D · Slide 7 · Sesi dan histori (75 detik)
 
-*Muat ulang, buka Histori, pilih hasil gabungan. Buka jendela privat baru tanpa sesi sebelum demonstrasi. Cadangan menggunakan histori.png.*
+*Muat ulang, buka Histori dan pilih hasil gabungan. Cadangan menggunakan `histori.png`.*
 
-Server memberikan cookie acak untuk mengenali sesi tamu. Setelah memuat ulang halaman di peramban yang sama, kita bisa membuka kembali hasil tanpa mengambil ulang data dari GitHub. Sekarang bandingkan dengan jendela privat. Di sesi baru, periksa bahwa histori dan catatan Sari tidak terlihat. Memberi ruang kerja nama yang sama juga tidak memberikan akses ke data sesi pertama.
+Server memberikan cookie acak dan aman untuk mengenali sesi tamu. Setelah memuat ulang halaman di peramban yang sama, kita bisa membuka kembali hasil dan catatan tanpa mengambil ulang data GitHub. Smoke test cloud juga membuat sesi tamu kedua dan memastikan histori awalnya kosong. Dengan demikian, sesi terpisah tidak menerima data sesi pertama hanya karena nama ruang kerjanya sama.
 
 *Kembali ke sesi awal. Pilih Data simulasi dan tanggal manual 1 hingga 7 Januari 2020, lalu jalankan kedua contoh.*
 
@@ -64,13 +64,13 @@ Untuk rentang ini tidak ada commit simulasi. Hasil kosong berbeda dari kegagalan
 
 ## 08:10–09:20 · E · Slide 8 · Verifikasi (70 detik)
 
-*Tunjukkan hasil uji otomatis, tangkapan desktop/mobile dan bukti sinkronisasi lokal. Jangan mengklaim URL HTTPS atau log CloudWatch karena deployment belum dilakukan.*
+*Tunjukkan hasil uji otomatis, dashboard desktop/mobile, URL HTTPS, dan batas bukti log CloudWatch.*
 
-Pengujian lokal mencakup perhitungan SHA, pembacaan halaman GitHub, cache, data kosong, dan kegagalan salah satu sumber. Pengujian API juga memeriksa bahwa sesi lain tidak bisa mengubah catatan kita. Untuk menguji penanganan kuota, kami menggunakan respons GitHub buatan supaya tidak membebani layanan sebenarnya.
+Pengujian otomatis mencakup perhitungan SHA, pembacaan halaman GitHub, cache, data kosong, kegagalan salah satu sumber, penyimpanan dan isolasi sesi. Untuk menguji penanganan kuota, kami menggunakan respons GitHub buatan supaya tidak membebani layanan sebenarnya.
 
-Server lokal berhasil membaca dua repositori langsung dari GitHub. Browser Waterfox memeriksa tampilan desktop dan mobile, catatan Nonkode, Histori setelah reload dan rincian kontributor pada kartu mobile. Lima belas tes otomatis, lint, typecheck dan build lulus. Playwright Chromium gagal dimulai karena pembatasan MachPortRendezvous pada sandbox macOS.
+Browser Waterfox memeriksa deployment HTTPS pada desktop 1200×900 dan mobile 390×844 CSS pixel. Kami memeriksa analisis langsung dua repositori, rincian kontributor pada layar ponsel, Histori setelah reload, serta catatan Nonkode yang ditambah dan diedit lalu tetap tersimpan. Lima belas tes otomatis, lint, typecheck, build produksi dan smoke HTTPS lulus. Playwright Chromium sebelumnya gagal dimulai karena pembatasan MachPortRendezvous di sandbox macOS.
 
-AWS CLI 2.43.7 sudah terpasang, tetapi profil `academy` belum terlihat pada konfigurasi CLI. Karena itu STS, validasi CloudFormation melalui AWS, endpoint publik dan persistensi DynamoDB belum teruji. Estimasi demo sekitar USD 0,02 per bulan untuk 1.000 request dengan fungsi 256 MB berdurasi rata-rata tiga detik. Beban publik konstan 4 request per detik dengan lima Lambda penuh dapat melampaui USD 64 per bulan, sebelum transfer data dan biaya lain. Saldo lab terakhir yang dilaporkan adalah USD 29. Deployment memerlukan persetujuan biaya dan profil Academy yang dapat diakses.
+AWS CLI 2.43.7 terpasang, tetapi profil lokal `academy` tidak tersedia. Karena itu kami menjalankan pemeriksaan STS, validasi template CloudFormation, deployment stack dan smoke test dari CloudShell yang sudah terautentikasi. Stack `fairshare` aktif di us-east-1 pada [endpoint HTTPS ini](https://fhf9n06rxb.execute-api.us-east-1.amazonaws.com/). Smoke mengonfirmasi analisis dua repo, cookie HttpOnly/Secure, histori persisten serta sesi kedua yang kosong. Pemeriksaan filter CloudWatch mengembalikan daftar event kosong, jadi kami tidak mengklaim isi log sebagai bukti. Pra-estimasi demo sekitar USD 0,02 per bulan untuk 1.000 request dengan fungsi 256 MB berdurasi rata-rata tiga detik. Beban publik konstan 4 request per detik dengan lima Lambda penuh dapat melampaui USD 64,47 per bulan, sebelum transfer data dan biaya lain. Saldo Academy terakhir yang dilaporkan USD 29; pemilik anggaran menyetujui konfigurasi dengan mengetahui risiko estimasi stres tersebut. Angka billing aktual belum tersedia.
 
 ## 09:20–10:00 · E · Slide 9 · Penutup (40 detik)
 

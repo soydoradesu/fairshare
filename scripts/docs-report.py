@@ -1,5 +1,7 @@
 """Buat laporan dari root proyek. Perlu python-docx, Pillow, dan soffice."""
 import json
+import shutil
+import sys
 import subprocess
 import tempfile
 from pathlib import Path
@@ -17,7 +19,7 @@ team = json.loads(meta.read_text())
 assert 0 < len(team['anggota']) <= 5
 dest = Path('deliverables') if meta.name == 'identitas.json' else Path('.private')
 dest.mkdir(exist_ok=True)
-shots = Path('deliverables/screenshots/lokal')
+shots = Path('deliverables/screenshots/cloud')
 d = Document()
 d.core_properties.author = 'Kelompok ' + team['kelompok']
 d.core_properties.title = 'FairShare dan kontribusi tim perangkat lunak'
@@ -42,7 +44,7 @@ for key, size in [('Normal',12),('Title',19),('Heading 1',15),('Heading 2',13),(
     for border in style.element.xpath('./w:pPr/w:pBdr/w:bottom'):
         border.set(qn('w:val'), 'nil')
 head = s.header.paragraphs[0]
-head.add_run('KOMPUTASI AWAN                                     FAIRSHARE                                 DRAF LOKAL').font.size=Pt(10)
+head.add_run('KOMPUTASI AWAN                                     FAIRSHARE                                 AWS TERUJI · US-EAST-1').font.size=Pt(10)
 head.alignment=1
 foot=s.footer.paragraphs[0]
 foot.alignment=1
@@ -113,7 +115,7 @@ p('FairShare dan kontribusi tim perangkat lunak','Title')
 p(f"Kelompok {team['kelompok']}     Kelas {team['kelas']}     Dosen pengampu {team['dosen']}")
 table([['Nama anggota','Nomor Pokok Mahasiswa'],*team['anggota']],[3.5,3])
 h('Abstrak')
-p('FairShare merangkum aktivitas GitHub lintas repositori dan menyediakan catatan terpisah untuk pekerjaan nonkode. Aplikasi lokal berhasil mengambil data publik dari PBP-F-F01/BaKet dan PBP-F-F01/baket-mobile. Sampel mencakup 442 SHA unik, 5 identitas akun GitHub, 26 hari aktif dan 230 merge pada 24 September–22 Desember 2024. BaKet mencapai batas sampel 300 commit; hasil itu bukan keseluruhan riwayat. Lint, typecheck, build, 15 tes otomatis dan pemeriksaan browser desktop serta mobile lulus. Deployment AWS belum dilakukan karena profil academy belum tersedia pada konfigurasi CLI yang terdeteksi.')
+p('FairShare merangkum aktivitas GitHub lintas repositori dan menyediakan catatan terpisah untuk pekerjaan nonkode. Analisis langsung pada PBP-F-F01/BaKet dan PBP-F-F01/baket-mobile memuat 442 SHA unik, 5 identitas akun GitHub, 26 hari aktif dan 230 merge pada 24 September–22 Desember 2024. Sampel BaKet mencapai batas 300 commit sehingga tidak mewakili keseluruhan riwayat. Lint, typecheck, build, 15 tes otomatis, smoke test HTTPS dan pemeriksaan Waterfox desktop/mobile pada deployment AWS us-east-1 lulus. Profil academy tidak ada pada CLI lokal; provisioning dilakukan dari CloudShell terautentikasi.')
 h('1. Latar belakang dan tujuan')
 p('Satu tim dapat memelihara aplikasi web dan seluler dalam repositori berbeda. Penjumlahan langsung berisiko menghitung commit yang sama dua kali. Di sisi lain, anggota yang menguji antarmuka atau memandu wawancara pengguna mungkin tidak menghasilkan commit sama sekali.')
 p('Tujuan proyek ini adalah menyediakan satu periode pembanding, menghindari hitungan ganda, dan memberi ruang untuk mencatat kegiatan di luar GitHub. Tim dapat memakai hasilnya saat membahas pembagian tugas dengan tetap mempertimbangkan konteks tiap pekerjaan.')
@@ -122,10 +124,10 @@ p('Studi kasus menggunakan PBP-F-F01/BaKet dan PBP-F-F01/baket-mobile pada caban
 
 page('3. Arsitektur dan model layanan')
 p('FairShare mengikuti model Software as a Service (SaaS). Pengguna membuka aplikasi di peramban tanpa memasang perangkat lunak analitik atau membuat akun. Pengelola menjalankan satu aplikasi untuk beberapa ruang kerja dan mengatur penyimpanan pada sisi server.')
-figure(Path('docs/arsitektur.png'),'Gambar 1. Jalur lokal memakai SQLite. Garis tepi putus-putus menandai target AWS di us-east-1.',3.2)
+figure(Path('docs/arsitektur.png'),'Gambar 1. Jalur lokal memakai SQLite; layanan AWS di us-east-1 telah dideploy dan diuji.',3.2)
 h('Pemilihan teknologi')
 p('React menyajikan formulir dan grafik interaktif. Vite menyiapkan berkas statis, sedangkan TypeScript menjaga kesesuaian bentuk data antara tampilan dan API. Modul analitik Node.js yang sama dapat melayani permintaan lokal dan permintaan melalui Lambda.')
-p('Pada rancangan AWS, API Gateway HTTP API meneruskan permintaan HTTPS ke Lambda. Versi payload 2.0 mendukung pertukaran cookie [3]. Satu origin melayani antarmuka dan /api. Lambda memakai LabRole yang tersedia, sedangkan CloudWatch Logs menampung log operasi.')
+p('Pada deployment aktif, API Gateway HTTP API meneruskan HTTPS ke Lambda. Versi payload 2.0 mendukung pertukaran cookie [3]. Satu origin melayani antarmuka dan /api. Lambda memakai LabRole yang tersedia; CloudWatch Logs dikonfigurasi dengan retensi tiga hari. Endpoint publik: https://fhf9n06rxb.execute-api.us-east-1.amazonaws.com/.')
 h('Penyimpanan dan konsistensi')
 p('Node.js membuka SQLite melalui modul node:sqlite [4]. Tabel records memakai pk sebagai kunci, body untuk JSON terkompresi dalam Base64, version untuk mendeteksi perubahan bersamaan, serta expiresAt sebagai batas waktu dalam detik Unix. Server mengabaikan data kedaluwarsa.')
 p('Di AWS, SDK JavaScript v3 memakai struktur serupa pada DynamoDB. Penulisan bersyarat memeriksa versi sebelum menyimpan perubahan. Mode sesuai permintaan membebankan biaya baca dan tulis berdasarkan penggunaan [5], sehingga tim tidak perlu memesan kapasitas tetap.')
@@ -138,22 +140,20 @@ h('Pengambilan dan atribusi')
 p('Setelah memeriksa URL, server hanya meminta metadata dan daftar commit dari api.github.com [1]. Server memproses repositori secara berurutan dan membaca hingga tiga halaman yang masing-masing memuat maksimal 100 commit [2]. Tautan halaman berikutnya setelah batas ini memicu peringatan sampel terpotong. Jika hanya satu sumber berhasil, dasbor menandai hasil parsial.')
 p('Tanggal berasal dari waktu committer dalam UTC. Sistem memakai ID akun author untuk menyatukan akun lintas repositori. Setiap SHA tanpa akun tetap terpisah. Commit dengan lebih dari satu induk termasuk merge. Sistem tidak menyimpan alamat surel maupun isi kode.')
 h('Sampel publik dan pembanding simulasi')
-p('Pada sinkronisasi lokal 12 Desember 2026 UTC, BaKet memuat 300 commit dan tanda sampelnya menunjukkan bahwa halaman berikutnya tersedia. baket-mobile memuat 142 commit tanpa pemotongan. Gabungan aplikasi menampilkan 442 SHA unik, 5 identitas akun GitHub, 26 hari aktif dan 230 merge. Angka akun tidak menunjukkan siapa yang menjadi anggota kelompok penyusun. Tabel berikut memisahkan hasil langsung dari fixture simulasi yang dipakai untuk menguji deduplikasi.')
+p('Pada sinkronisasi GitHub tanggal 12 Desember 2026 UTC, BaKet memuat 300 commit dan tanda sampelnya menunjukkan bahwa halaman berikutnya tersedia. baket-mobile memuat 142 commit tanpa pemotongan. Gabungan aplikasi menampilkan 442 SHA unik, 5 identitas akun GitHub, 26 hari aktif dan 230 merge. Angka akun tidak menunjukkan siapa yang menjadi anggota kelompok penyusun. Tabel berikut memisahkan hasil langsung dari fixture simulasi yang dipakai untuk menguji deduplikasi.')
 table([['Sumber','Perhitungan dan cakupan'],['GitHub langsung: BaKet','300 commit tersimpan. Sampel mencapai batas 300 dan terpotong.'],['GitHub langsung: baket-mobile','142 commit tersimpan. Sampel tidak terpotong.'],['Gabungan langsung','442 SHA unik dalam periode 24 September–22 Desember 2024 UTC. Terdapat 5 akun, 26 hari aktif dan 230 merge.'],['Fixture pengujian','164 + 103 commit dengan satu SHA bersama = 266 SHA unik. Akun rekaan rimba memiliki 78/266 atau 29,3%.']],[1.85,4.65])
 
-if all((shots/(f+'.png')).exists() for f in ['landing','dashboard','nonkode','histori']):
-    page('5. Antarmuka analisis lokal')
-    figure(shots/'landing.png','Gambar 2. Halaman awal lokal menawarkan analisis satu repositori atau kedua contoh.',3.3)
-    figure(shots/'dashboard.png','Gambar 3. Dasbor lokal menampilkan data GitHub asli. Sampel BaKet mencapai batas 300; baket-mobile memuat 142 commit.',4.2)
-    page('6. Catatan dan histori lokal')
-    figure(shots/'nonkode.png','Gambar 4. Pengguna mencatat kegiatan nonkode sebagai laporan mandiri di aplikasi lokal.',3.5)
-    figure(shots/'histori.png','Gambar 5. Histori lokal memisahkan hasil analisis menurut ruang kerja.',3.5)
+if all((shots/(f+'.png')).exists() for f in ['dashboard-desktop','dashboard-mobile','nonkode','histori']):
+    page('5. Antarmuka pada deployment AWS')
+    figure(shots/'dashboard-desktop.png','Gambar 2. Dasbor HTTPS pada desktop memuat analisis langsung. BaKet mencapai batas sampel 300; baket-mobile memuat 142 commit.',5.2)
+    page('6. Persistensi dan catatan nonkode')
+    figure(shots/'nonkode.png','Gambar 3. CRUD dan persistensi cloud diuji pada entri sintetis anonim “Demo Kelas · Uji tampilan cloud” sebesar 1,5 jam, bukan kontribusi anggota kelompok.',3.4)
+    figure(shots/'histori.png','Gambar 4. Histori analisis tetap tersedia setelah memuat ulang sesi yang sama.',3.4)
     page('Tampilan pada viewport ponsel')
-    figure(shots/'dashboard-mobile.png','Gambar 6. Dasbor mobile mengubah rincian kontributor menjadi kartu yang terbaca pada layar sempit.',3.1)
-    figure(shots/'nonkode-mobile.png','Gambar 7. Halaman Nonkode pada viewport ponsel setelah pengujian aktivitas.',3.1)
+    figure(shots/'dashboard-mobile.png','Gambar 5. Dasbor deployment pada viewport ponsel 390 × 844 CSS pixel, tangkapan DPR 2.',7.15)
 else:
     page('5. Antarmuka dan alur penggunaan')
-    p('Tangkapan layar lokal belum lengkap. Uraian berikut menjelaskan alur pada implementasi lokal.')
+    p('Tangkapan layar deployment belum lengkap. Uraian berikut menjelaskan alur yang diverifikasi melalui browser.')
     h('Analisis dua repositori')
     p('Pada halaman awal, pilihan Analisis keduanya menjalankan analisis gabungan. Jika tanpa jaringan, pengguna mengaktifkan Data simulasi sebelum memulai. Dasbor memberi label khusus pada hasil simulasi. Tab tiap repositori memperlihatkan ukuran sampel sebelum pengguna beralih ke Gabungan.')
     h('6. Catatan dan histori')
@@ -164,13 +164,13 @@ else:
 page('7. Isolasi ruang kerja dan hasil pengujian')
 p('Server membuat sesi acak dan memakai cookie HttpOnly serta SameSite. Pada HTTPS di AWS, atribut Secure membatasi pengiriman cookie. Setiap perubahan memerlukan header X-FairShare. Server memilih data ruang kerja berdasarkan sesi. Cache bersama hanya memuat data publik. Jika pengguna kehilangan cookie, akses ke histori lama turut hilang.')
 p('Formulir pekerjaan nonkode mencatat nama, tanggal, kategori, durasi dan judul aktivitas. Pengguna dapat memperbarui atau menghapus laporan setelah memeriksanya. Rekap jam per orang dan per kategori berdiri sendiri. Pengguna sebaiknya menghindari informasi sensitif.')
-table([['Skenario','Hasil dan cakupan'],['Gabungan simulasi','Lulus. Satu SHA bersama dihitung sekali. Puncak harian mencapai 10 commit pada 4 Desember 2024.'],['Periode kosong','Rentang 1–7 Januari 2020 menghasilkan nol commit simulasi.'],*json.loads(Path('docs/pengujian.json').read_text()),['AWS Academy','Belum ada endpoint HTTPS, persistensi DynamoDB, atau log CloudWatch dari deployment.']],[1.6,4.9])
+table([['Skenario','Hasil dan cakupan'],['Gabungan simulasi','Lulus. Satu SHA bersama dihitung sekali. Puncak harian mencapai 10 commit pada 4 Desember 2024.'],['Periode kosong','Rentang 1–7 Januari 2020 menghasilkan nol commit simulasi.'],*json.loads(Path('docs/pengujian.json').read_text())],[1.6,4.9])
 page('8. Keterbatasan dan kesimpulan')
 p('Simulasi mengonfirmasi bahwa sistem dapat menghitung SHA lintas repositori tanpa menggandakan total. Batas halaman dapat mengecilkan jumlah yang teramati. Anggota yang tidak muncul tetap mungkin bekerja. Frekuensi commit tidak mengukur durasi, mutu pekerjaan, atau keadilan.')
 h('Pra-estimasi AWS di us-east-1')
 p('Estimasi berikut memakai harga publik AWS untuk HTTP API, Lambda, DynamoDB, S3 dan CloudWatch [6]–[10], tanpa mengandalkan kredit atau Free Tier. Skenario demo mengasumsikan 1.000 panggilan HTTP API per bulan, Lambda 256 MB dengan waktu rata-rata 3 detik, sekitar 1.000 unit baca dan tulis DynamoDB, paket 100 MB disimpan 7 hari, log 10 MB dan transfer keluar 10 MB. Perkiraannya sekitar USD 0,02 untuk sebulan. Angka aktual bergantung pada durasi fungsi, ukuran respons, log dan tarif akun.')
 table([['Skenario','Asumsi dan biaya terhitung'],['Demo kelas','1.000 request API: USD 0,001; Lambda requests dan 750 GB-second: sekitar USD 0,013; 1.000 baca dan tulis: USD 0,001; S3, log dan transfer kecil. Total kira-kira USD 0,02/bulan.'],['Lalu lintas publik terus-menerus','API Gateway 4 request/detik selama 30 hari: 10,368 juta request atau USD 10,37. Lima eksekusi Lambda 256 MB yang berjalan penuh 26 detik: USD 54 durasi dan sekitar USD 0,10 request. Subtotal lebih dari USD 64,47/bulan, sebelum transfer data, DynamoDB dan log.']],[1.65,4.85])
-p('Skenario lalu lintas terus-menerus dapat melampaui saldo USD 29. Throttling membatasi laju, tetapi tidak menetapkan batas tagihan total. Profil academy belum tersedia, sehingga estimasi ini bukan persetujuan provisioning. Sebelum membuat stack, pemilik anggaran perlu menyetujui biaya dan menerima batas biaya publik tersebut. Bila perlu, turunkan batas API dan Lambda sebelum deploy. Stack merancang batas API 4 permintaan per detik dengan burst 10 dan maksimal 5 eksekusi Lambda bersamaan. Paket di S3 privat kedaluwarsa setelah 7 hari; log memiliki retensi 3 hari. Menghapus stack berisiko menghilangkan data.')
+p('Skenario lalu lintas terus-menerus dapat melampaui saldo lab USD 29. Throttling membatasi laju, tetapi tidak menetapkan batas tagihan total. Pemilik anggaran menyetujui deployment dengan mengetahui estimasi tersebut; ini bukan data billing aktual atau batas biaya. Stack membatasi API hingga 4 permintaan per detik dengan burst 10 dan maksimal 5 eksekusi Lambda bersamaan. Paket pada S3 privat kedaluwarsa setelah 7 hari; log memiliki retensi 3 hari. Filter log mengembalikan daftar event kosong saat diperiksa. Menghapus stack berisiko menghilangkan data.')
 h('Referensi resmi')
 for label,url in [
     ('[1] GitHub. REST API endpoints for commits.','https://docs.github.com/en/rest/commits/commits'),
@@ -186,5 +186,20 @@ for label,url in [
     ref(label,url)
 file=dest/'Laporan-FairShare.docx'
 d.save(file)
-with tempfile.TemporaryDirectory() as directory:
-    subprocess.run(['soffice','-env:UserInstallation='+Path(directory).as_uri(),'--headless','--convert-to','pdf','--outdir',str(dest),str(file)],check=True)
+if shutil.which('soffice'):
+    with tempfile.TemporaryDirectory() as directory:
+        subprocess.run(['soffice','-env:UserInstallation='+Path(directory).as_uri(),'--headless','--convert-to','pdf','--outdir',str(dest),str(file)],check=True)
+elif sys.platform == 'darwin' and shutil.which('osascript'):
+    def apple_string(value):
+        return '"' + str(value).replace('\\','\\\\').replace('"','\\"') + '"'
+    script = '\n'.join([
+        'tell application "Pages"',
+        'activate',
+        f'set reportDoc to open POSIX file {apple_string(file.resolve())}',
+        f'export reportDoc to POSIX file {apple_string((dest / "Laporan-FairShare.pdf").resolve())} as PDF',
+        'close reportDoc saving no',
+        'end tell',
+    ])
+    subprocess.run(['osascript','-e',script],check=True)
+else:
+    raise RuntimeError('PDF export requires LibreOffice (soffice) or Apple Pages on macOS.')
