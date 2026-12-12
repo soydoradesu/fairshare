@@ -27,7 +27,12 @@ case "${1:-check}" in
      bucket=$(output PackageBucket)
    fi
    [[ "$bucket" == fairshare-packages-* ]] || exit 1
-   key="lambda/$(shasum -a 256 .private/lambda.zip | cut -d' ' -f1).zip"
+   if command -v sha256sum >/dev/null 2>&1; then
+     checksum=$(sha256sum .private/lambda.zip | cut -d' ' -f1)
+   else
+     checksum=$(shasum -a 256 .private/lambda.zip | cut -d' ' -f1)
+   fi
+   key="lambda/$checksum.zip"
    academy s3 cp .private/lambda.zip "s3://$bucket/$key" --only-show-errors
    deploy --parameter-overrides "Artifact=$key"
    url=$(output Url)
