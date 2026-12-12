@@ -1,0 +1,12 @@
+{
+  "kelompok": "[Nomor]",
+  "kelas": "[Kelas]",
+  "dosen": "[Nama dosen]",
+  "anggota": [
+    ["[Nama 1]", "[NPM 1]"],
+    ["[Nama 2]", "[NPM 2]"],
+    ["[Nama 3]", "[NPM 3]"],
+    ["[Nama 4]", "[NPM 4]"],
+    ["[Nama 5]", "[NPM 5]"]
+  ]
+}
