@@ -3,9 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 test -d .history.git
-if [[ ! -e .git && ! -L .git ]]; then
-  (set -C; printf 'gitdir: .history.git\n' >.git)
-fi
+export GIT_DIR="$PWD/.history.git"
 [[ "$(git rev-parse --absolute-git-dir)" == "$PWD/.history.git" ]]
 [[ "$(git branch --show-current)" == main && -z "$(git status --porcelain)" ]]
 gh auth status --hostname github.com >/dev/null 2>&1 || { echo 'Periksa gh auth login'; exit 1; }
