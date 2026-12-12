@@ -21,7 +21,9 @@ async function sqlite(path: string): Promise<Driver> {
     ON CONFLICT(pk) DO UPDATE SET body=excluded.body, version=excluded.version, expiresAt=excluded.expiresAt
     WHERE records.version = ?`)
   return {
-    async read(key) { return find.get(key) as Row | undefined },
+    async read(key) {
+      return find.get(key) as Row | undefined
+    },
     async save({ pk, body, version, expiresAt }, previous) {
       purge.run(epoch())
       return write.run(pk, body, version, expiresAt, previous ?? null).changes === 1
@@ -36,23 +38,34 @@ async function dynamo(TableName: string): Promise<Driver> {
   const client = new DynamoDBClient({ region: 'us-east-1', maxAttempts: 2 })
   return {
     async read(pk) {
-      const { Item } = await client.send(new GetItemCommand({
-        TableName, Key: { pk: { S: pk } }, ConsistentRead: true,
-      }))
+      const { Item } = await client.send(
+        new GetItemCommand({
+          TableName,
+          Key: { pk: { S: pk } },
+          ConsistentRead: true,
+        }),
+      )
       if (!Item) return
       return { pk, body: Item.body.S, version: Item.version.S, expiresAt: Number(Item.expiresAt.N) }
     },
     async save({ pk, body, version, expiresAt }, previous) {
       try {
-        await client.send(new PutItemCommand({
-          TableName,
-          Item: { pk: { S: pk }, body: { S: body }, version: { S: version }, expiresAt: { N: String(expiresAt) } },
-          ConditionExpression: previous ? '#v = :v' : 'attribute_not_exists(pk)',
-          ...(previous && {
-            ExpressionAttributeNames: { '#v': 'version' },
-            ExpressionAttributeValues: { ':v': { S: previous } },
+        await client.send(
+          new PutItemCommand({
+            TableName,
+            Item: {
+              pk: { S: pk },
+              body: { S: body },
+              version: { S: version },
+              expiresAt: { N: String(expiresAt) },
+            },
+            ConditionExpression: previous ? '#v = :v' : 'attribute_not_exists(pk)',
+            ...(previous && {
+              ExpressionAttributeNames: { '#v': 'version' },
+              ExpressionAttributeValues: { ':v': { S: previous } },
+            }),
           }),
-        }))
+        )
         return true
       } catch (error) {
         if (error instanceof Error && error.name === 'ConditionalCheckFailedException') return false
@@ -65,14 +78,15 @@ async function dynamo(TableName: string): Promise<Driver> {
 export const epoch = () => Math.floor(Date.now() / 1000)
 export const pack = (value: unknown) => gzipSync(JSON.stringify(value)).toString('base64')
 function unpack<T>(row?: Row): T | undefined {
-  if (row && row.expiresAt > epoch()) return JSON.parse(gunzipSync(Buffer.from(row.body, 'base64')).toString())
+  if (row && row.expiresAt > epoch())
+    return JSON.parse(gunzipSync(Buffer.from(row.body, 'base64')).toString())
 }
 
 let connection: Promise<Driver> | undefined
 function driver() {
-  return connection ??= process.env.TABLE_NAME
+  return (connection ??= process.env.TABLE_NAME
     ? dynamo(process.env.TABLE_NAME)
-    : sqlite(process.env.DB_PATH || 'fairshare.sqlite')
+    : sqlite(process.env.DB_PATH || 'fairshare.sqlite'))
 }
 
 export async function get<T>(pk: string): Promise<T | undefined> {
@@ -87,7 +101,8 @@ export async function change<T>(pk: string, ttl: number, update: (current?: T) =
     const next = update(unpack<T>(row))
     const body = pack(next)
     if (body.length > 395000) throw new Error('Ukuran data melampaui batas penyimpanan.')
-    if (await db.save({ pk, body, version: randomUUID(), expiresAt: epoch() + ttl }, row?.version)) return next
+    if (await db.save({ pk, body, version: randomUUID(), expiresAt: epoch() + ttl }, row?.version))
+      return next
   }
   throw new Error('Konflik penyimpanan.')
 }

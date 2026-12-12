@@ -17,26 +17,42 @@ export const iso = (time: number) => new Date(time).toISOString().slice(0, 10)
 export const day = 86_400_000
 
 export function date(value: unknown) {
-  demand(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-    && Number.isFinite(Date.parse(value)) && iso(Date.parse(value)) === value,
-  'Tanggal tidak valid. Gunakan YYYY-MM-DD.')
+  demand(
+    typeof value === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      Number.isFinite(Date.parse(value)) &&
+      iso(Date.parse(value)) === value,
+    'Tanggal tidak valid. Gunakan YYYY-MM-DD.',
+  )
   return value
 }
 
 function repoName(raw: unknown) {
   demand(typeof raw === 'string', 'Masukkan URL GitHub.')
-  const match = /^https:\/\/github\.com\/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\/([a-z0-9_.-]{1,104})\/?$/i.exec(raw.trim())
+  const match =
+    /^https:\/\/github\.com\/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\/([a-z0-9_.-]{1,104})\/?$/i.exec(
+      raw.trim(),
+    )
   const name = match?.[2].replace(/\.git$/i, '')
-  demand(match && name && name.length <= 100 && !/^\.+$/.test(name), 'Gunakan https://github.com/pemilik/repositori.')
+  demand(
+    match && name && name.length <= 100 && !/^\.+$/.test(name),
+    'Gunakan https://github.com/pemilik/repositori.',
+  )
   const full = match[1] + '/' + name
-  return examples.find(ex => ex.toLowerCase() === full.toLowerCase()) || full
+  return examples.find((ex) => ex.toLowerCase() === full.toLowerCase()) || full
 }
 
 export function parseInput(body: Record<string, unknown>) {
-  demand(Array.isArray(body.urls) && body.urls.length >= 1 && body.urls.length <= 2, 'Pilih satu atau dua repositori.')
+  demand(
+    Array.isArray(body.urls) && body.urls.length >= 1 && body.urls.length <= 2,
+    'Pilih satu atau dua repositori.',
+  )
   const names = body.urls.map(repoName)
-  demand(new Set(names.map(name => name.toLowerCase())).size === names.length, 'Repositori harus berbeda.')
-  const demo = names.every(name => examples.includes(name))
+  demand(
+    new Set(names.map((name) => name.toLowerCase())).size === names.length,
+    'Repositori harus berbeda.',
+  )
+  const demo = names.every((name) => examples.includes(name))
   const fixture = body.fixture === true
   demand(!fixture || demo, 'Simulasi hanya tersedia untuk contoh BaKet.')
   let manual
@@ -72,11 +88,18 @@ export function aggregate(commits: Commit[], start: string, end: string): Stats 
     const linked = c.id != null && !!c.login
     const id = linked ? String(c.id) : 'unknown-' + c.sha
     const member = members.get(id) ?? {
-      id, count: 0, login: linked ? c.login! : 'Tidak terhubung',
+      id,
+      count: 0,
+      login: linked ? c.login! : 'Tidak terhubung',
       kind: !linked ? 'unknown' : c.bot ? 'bot' : 'user',
     }
     member.count++
     members.set(id, member)
   }
-  return { total: unique.size, merges, daily, members: [...members.values()].sort((a, b) => b.count - a.count) }
+  return {
+    total: unique.size,
+    merges,
+    daily,
+    members: [...members.values()].sort((a, b) => b.count - a.count),
+  }
 }

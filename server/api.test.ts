@@ -7,9 +7,13 @@ delete process.env.TABLE_NAME
 process.env.DB_PATH = ':memory:'
 const origin = 'https://app.example'
 const call = (cookie = '', path = '/state', method = 'GET', data?: unknown, extra = {}) =>
-  handle(new Request(origin + '/api' + path, {
-    method, headers: { cookie, origin, 'x-fairshare': '1', ...extra }, body: JSON.stringify(data),
-  }))
+  handle(
+    new Request(origin + '/api' + path, {
+      method,
+      headers: { cookie, origin, 'x-fairshare': '1', ...extra },
+      body: JSON.stringify(data),
+    }),
+  )
 async function session() {
   const res = await call()
   assert.equal(res.status, 200)
@@ -18,10 +22,11 @@ async function session() {
   return cookie.split(';')[0]
 }
 const entry = { name: 'A', category: 'Riset', title: 'Survei', date: '2024-04-01', hours: 1.5 }
-const input = { urls: examples.map(name => 'https://github.com/' + name), fixture: true }
+const input = { urls: examples.map((name) => 'https://github.com/' + name), fixture: true }
 
 test('isolasi dua sesi, CRUD, histori dan muat ulang', async () => {
-  const a = await session(), b = await session()
+  const a = await session(),
+    b = await session()
   assert.notEqual(a, b)
   await call(a, '/workspace', 'POST', { name: 'Tim A' })
   const created = await call(a, '/entries', 'POST', entry)
@@ -43,7 +48,10 @@ test('validasi, sesi tidak sah dan permintaan lintas situs ditolak', async () =>
   const a = await session()
   assert.equal((await call('', '/entries', 'POST', entry)).status, 401)
   assert.equal((await call(a, '/entries', 'POST', { ...entry, hours: 25 })).status, 400)
-  assert.equal((await call(a, '/entries', 'POST', entry, { origin: 'https://foreign.example' })).status, 403)
+  assert.equal(
+    (await call(a, '/entries', 'POST', entry, { origin: 'https://foreign.example' })).status,
+    403,
+  )
   assert.equal((await call(a, '/entries', 'POST', entry, { 'x-fairshare': '' })).status, 403)
 })
 
