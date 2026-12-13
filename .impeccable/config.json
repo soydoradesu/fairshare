@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-13T07:19:47.762Z",
+        "reason": "The user explicitly required Geist for the FairShare redesign."
+      }
+    ]
+  }
+}

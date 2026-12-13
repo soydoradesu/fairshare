@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import type { Entry } from '../contract'
 import { date, Modal, today, type Submit } from './Shared'
 
@@ -8,7 +8,7 @@ function Totals({ entries, field }: { entries: Entry[]; field: 'name' | 'categor
   for (const e of entries) totals.set(e[field], (totals.get(e[field]) ?? 0) + e.hours)
   const list = [...totals].sort((a, b) => b[1] - a[1])
   return (
-    <section className="card chart">
+    <section className="panel chart">
       <h2>{field === 'name' ? 'Jam per orang' : 'Jam per kategori'}</h2>
       {list.map(([name, h]) => (
         <div key={name} className="hours">
@@ -25,17 +25,29 @@ function Totals({ entries, field }: { entries: Entry[]; field: 'name' | 'categor
   )
 }
 
-export function Entries({ entries, submit, busy }: { entries: Entry[]; submit: Submit; busy: boolean }) {
+export function Entries({
+  entries,
+  submit,
+  busy,
+  message = '',
+}: {
+  entries: Entry[]
+  submit: Submit
+  busy: boolean
+  message?: string
+}) {
   const [edit, setEdit] = useState<Entry>()
+  const [remove, setRemove] = useState<Entry>()
   const [error, fail] = useState(false)
+  const [deleteError, failDelete] = useState(false)
   const open = (item?: Entry) => {
     fail(false)
     setEdit(item)
   }
   return (
     <>
-      <div className="heading row">
-        <h1>Kontribusi nonkode</h1>
+      <div className="page-heading row">
+        <h1>Aktivitas di luar GitHub</h1>
         <button
           className="primary"
           disabled={busy}
@@ -48,8 +60,11 @@ export function Entries({ entries, submit, busy }: { entries: Entry[]; submit: S
         </button>
       </div>
       <p>
-        Laporan mandiri untuk seluruh periode di ruang kerja ini. Durasi tercatat terpisah dari commit
-        GitHub.
+        Catat aktivitas tim yang tidak terlihat di riwayat GitHub. Durasi ditampilkan terpisah dari
+        jumlah commit.
+      </p>
+      <p className="workspace-note">
+        Catatan aktivitas tersimpan pada sesi browser ini. Hapus cookie dan aksesnya akan hilang.
       </p>
       {entries.length ? (
         <>
@@ -57,7 +72,7 @@ export function Entries({ entries, submit, busy }: { entries: Entry[]; submit: S
             <Totals entries={entries} field="category" />
             <Totals entries={entries} field="name" />
           </div>
-          <div className="card breakdown">
+          <section className="breakdown activity-list">
             <h2>Catatan aktivitas</h2>
             {entries.map((item) => (
               <div key={item.id} className="activity">
@@ -81,21 +96,20 @@ export function Entries({ entries, submit, busy }: { entries: Entry[]; submit: S
                   disabled={busy}
                   aria-label={'Hapus ' + item.title}
                   onClick={() => {
-                    if (confirm('Hapus aktivitas “' + item.title + '”?'))
-                      void submit('entries/' + item.id, undefined, 'DELETE')
+                    failDelete(false)
+                    setRemove(item)
                   }}
                 >
                   <Trash2 />
                 </button>
               </div>
             ))}
-          </div>
+          </section>
         </>
       ) : (
-        <div className="card empty">
-          <ClipboardList />
+        <div className="empty-state">
           <h2>Belum ada aktivitas</h2>
-          <p>Tambahkan rapat, dokumentasi, atau kegiatan lain yang tidak tercatat di GitHub.</p>
+          <p>Tambahkan rapat, dokumentasi, atau aktivitas lain yang tidak tercatat di GitHub.</p>
         </div>
       )}
       {edit && (
@@ -150,11 +164,37 @@ export function Entries({ entries, submit, busy }: { entries: Entry[]; submit: S
                 />
               </label>
             </div>
-            {error && <p role="alert">Gagal menyimpan. Cek data dan koneksi lalu coba lagi.</p>}
+            {error && (
+              <p role="alert">{message || 'Gagal menyimpan. Cek data dan koneksi lalu coba lagi.'}</p>
+            )}
             <button className="primary" disabled={busy}>
-              Simpan
+              {busy ? 'Menyimpan…' : 'Simpan'}
             </button>
           </form>
+        </Modal>
+      )}
+      {remove && (
+        <Modal title="Hapus aktivitas" close={() => setRemove(undefined)}>
+          <p>Hapus aktivitas “{remove.title}”?</p>
+          {deleteError && (
+            <p role="alert">{message || 'Gagal menghapus. Periksa koneksi lalu coba lagi.'}</p>
+          )}
+          <div className="dialog-actions">
+            <button className="secondary" disabled={busy} onClick={() => setRemove(undefined)}>
+              Batal
+            </button>
+            <button
+              className="danger"
+              disabled={busy}
+              onClick={async () => {
+                const ok = await submit('entries/' + remove.id, undefined, 'DELETE')
+                if (ok) setRemove(undefined)
+                else failDelete(true)
+              }}
+            >
+              {busy ? 'Menghapus…' : 'Hapus'}
+            </button>
+          </div>
         </Modal>
       )}
     </>

@@ -1,59 +1,24 @@
-const heights = [
-  [0, 0, 1, 0, 1, 0, 1, 2, 1, 0, 0, 0],
-  [0, 1, 2, 1, 0, 0, 2, 4, 2, 1, 1, 0],
-  [1, 1, 3, 2, 0, 1, 3, 5, 1, 2, 0, 1],
-  [0, 2, 1, 0, 1, 3, 2, 1, 1, 3, 1, 0],
-  [1, 0, 1, 2, 1, 2, 4, 2, 1, 0, 0, 1],
-  [0, 1, 0, 1, 0, 1, 2, 1, 0, 1, 1, 0],
-  [0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0],
-]
-const colors = [
-  ['#fff', '#dddff7', '#f4f4ff'],
-  ['#d6d4ff', '#aaa8fa', '#bebcff'],
-  ['#aaa3ff', '#7a71f4', '#958bff'],
-  ['#8275ff', '#5644de', '#6b5af4'],
-  ['#6556fb', '#3b29b8', '#4b3cde'],
-  ['#5445f0', '#2f1da3', '#402fd2'],
-]
-export function Hero() {
+export function HeroGraph() {
   return (
-    <svg className="hero-art" aria-hidden="true" viewBox="0 0 480 290">
-      <defs>
-        <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse">
-          <path fill="none" stroke="#b8b6ef" strokeWidth=".8" d="M0 0l48 24M0 24L48 0" />
-        </pattern>
-        <radialGradient id="fade">
-          <stop stopColor="#918cff" stopOpacity=".8" />
-          <stop offset="1" stopColor="#918cff" stopOpacity="0" />
-        </radialGradient>
-        <mask id="mask">
-          <ellipse cx="240" cy="145" rx="345" ry="160" fill="url(#fade)" />
-        </mask>
-      </defs>
-      <rect x="-100" width="700" height="300" fill="url(#grid)" mask="url(#mask)" />
-      <ellipse cx="246" cy="175" rx="220" ry="95" fill="url(#fade)" opacity=".55" />
-      <g strokeWidth=".7" strokeLinejoin="round">
-        {heights.map((row, j) =>
-          row.map((level, i) => {
-            const h = [4, 10, 20, 36, 57, 82][level]
-            const [top, l, r] = colors[level]
-            return (
-              <g
-                key={j * row.length + i}
-                transform={`translate(${300 + (j - i) * 24} ${48 + (j + i) * 12 - h})`}
-              >
-                <path d={`M-21 0l21 10.5v${h}l-21 -10.5Z`} fill={l} stroke={l} />
-                <path d={`M21 0l-21 10.5v${h}l21 -10.5Z`} fill={r} stroke={l} />
-                <path
-                  d="M-21 0L0 -10.5L21 0L0 10.5Z"
-                  fill={top}
-                  stroke={level ? '#ffffff88' : '#dcdbf9'}
-                />
-              </g>
-            )
-          }),
-        )}
-      </g>
+    <svg className="hero-graph" viewBox="0 0 260 92" aria-hidden="true">
+      <path className="graph-grid" d="M6 17h248M6 45h248M6 73h248" />
+      <path className="graph-line" d="M8 68c20-1 22-36 43-34s20 27 41 24 25-37 46-36 19 20 40 19 22-23 41-22 24 14 34 11" />
+      <circle className="graph-point" cx="51" cy="34" r="6" />
+      <circle className="graph-point" cx="92" cy="58" r="6" />
+      <circle className="graph-point" cx="138" cy="22" r="6" />
+      <circle className="graph-point" cx="178" cy="41" r="6" />
+      <circle className="graph-point" cx="219" cy="19" r="6" />
+      <circle className="graph-focus" cx="253" cy="30" r="15" />
+      <circle className="graph-point graph-point-focus" cx="253" cy="30" r="6" />
+    </svg>
+  )
+}
+
+export function HeroContours() {
+  return (
+    <svg className="hero-contours" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-30 145C85 290 205 286 345 270S510 210 610 245s125 65 240 40 169-81 247-31 112 73 165 40" />
+      <path d="M-20 175C80 307 222 309 348 290s166-58 266-24 130 63 238 37 166-77 249-28 112 70 165 34" />
     </svg>
   )
 }

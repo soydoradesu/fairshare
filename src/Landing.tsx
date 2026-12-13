@@ -1,25 +1,42 @@
 import { useState } from 'react'
 import {
   ArrowRight,
-  ArrowUpRight,
-  CalendarDays,
-  ChevronDown,
-  CodeXml,
+  ChartNoAxesColumn,
+  Code2,
+  Github,
   Layers,
-  Link2,
   LoaderCircle,
-  ShieldCheck,
+  Monitor,
   Smartphone,
+  UsersRound,
 } from 'lucide-react'
-import { Hero } from './Hero'
 import { today, type Submit } from './Shared'
+import { HeroContours, HeroGraph } from './Hero'
 
 const demos = ['BaKet', 'baket-mobile']
 const base = 'https://github.com/PBP-F-F01/'
 const options = [
-  { image: CodeXml, name: demos[0], detail: 'Aplikasi web' },
-  { image: Smartphone, name: demos[1], detail: 'Aplikasi seluler' },
-  { image: Layers, name: 'Analisis keduanya', detail: 'Gabungan 2 repositori' },
+  {
+    name: demos[0],
+    detail: 'Aplikasi web',
+    path: 'PBP-F-F01/BaKet',
+    icon: Code2,
+    kindIcon: Monitor,
+  },
+  {
+    name: demos[1],
+    detail: 'Aplikasi seluler',
+    path: 'PBP-F-F01/baket-mobile',
+    icon: Smartphone,
+    kindIcon: Smartphone,
+  },
+  {
+    name: 'Gabungan',
+    detail: '2 repositori',
+    path: 'BaKet + baket-mobile',
+    icon: Layers,
+    kindIcon: Layers,
+  },
 ]
 export function Landing({ submit, busy }: { submit: Submit; busy: boolean }) {
   const [url, setUrl] = useState('')
@@ -45,110 +62,134 @@ export function Landing({ submit, busy }: { submit: Submit; busy: boolean }) {
   }
   return (
     <>
-      <div className="hero">
-        <div>
-          <div className="kicker">
-            <span /> Analisis GitHub
-          </div>
+      <section className="analysis-stage">
+        <HeroContours />
+        <HeroGraph />
+        <div className="analysis-intro">
           <h1>
-            Pahami kontribusi
-            <br />
-            <em>tim Anda.</em>
+            Analisis<br />
+            kontribusi <em>tim</em>
           </h1>
-          <p>Lihat tren commit, sebaran aktivitas, dan kontribusi nonkode tim dalam satu ruang kerja.</p>
+          <p>Lihat aktivitas GitHub dan catatan kerja tim dalam satu laporan yang terukur.</p>
+          <div className="hero-proof" aria-label="Fitur analisis">
+            <span><Github aria-hidden="true" />Data commit</span>
+            <span><UsersRound aria-hidden="true" />Kontribusi tim</span>
+            <span><ChartNoAxesColumn aria-hidden="true" />Insight aktivitas</span>
+          </div>
         </div>
-        <Hero />
-      </div>
-      <form
-        className="card analyzer"
-        onSubmit={(event) => {
-          event.preventDefault()
-          run(-1)
-        }}
-      >
-        <h2>
-          <label htmlFor="repo">Repositori GitHub</label>
-        </h2>
-        <div className="fields">
-          <div className="control grow">
-            <Link2 />
-            <input
-              type="url"
-              id="repo"
-              required
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://github.com/owner/repo"
-              autoComplete="url"
-            />
-          </div>
-          <div className="control">
-            <CalendarDays />
-            <select
-              aria-label="Periode analisis"
-              value={manual ? 'manual' : 'auto'}
-              onChange={(e) => setManual(e.target.value === 'manual')}
-            >
-              <option value="auto">30 hari terakhir</option>
-              <option value="manual">Tanggal manual</option>
-            </select>
-            <ChevronDown />
-          </div>
-          <button className="primary" disabled={busy || invalid}>
-            Analisis {busy && target < 0 ? <LoaderCircle className="spin" /> : <ArrowRight />}
-          </button>
-        </div>
-        {manual && (
-          <div className="fields custom">
-            <label>
-              Mulai (UTC)
-              <input type="date" value={start} onChange={(e) => setStart(e.target.value)} required />
+        <form
+          className="analyzer"
+          onSubmit={(event) => {
+            event.preventDefault()
+            run(-1)
+          }}
+        >
+          <div className="fields">
+            <label className="control grow">
+              <span>URL repositori</span>
+              <span className="repo-input">
+                <Github aria-hidden="true" />
+                <input
+                  type="url"
+                  id="repo"
+                  required
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://github.com/pemilik/repositori"
+                  autoComplete="url"
+                />
+              </span>
             </label>
-            <label>
-              Selesai (UTC)
-              <input
-                type="date"
-                value={end}
-                min={start}
-                onChange={(e) => setEnd(e.target.value)}
-                required
-              />
+            <label className="control period-control">
+              <span>Periode</span>
+              <select
+                aria-label="Periode analisis"
+                value={manual ? 'manual' : 'auto'}
+                onChange={(e) => setManual(e.target.value === 'manual')}
+              >
+                <option value="auto">30 hari terakhir</option>
+                <option value="manual">Tanggal manual</option>
+              </select>
             </label>
-            {invalid && <small role="alert">Pilih rentang yang valid, maksimal 366 hari.</small>}
+            <button className="primary" disabled={busy || invalid}>
+              Analisis {busy && target < 0 ? <LoaderCircle className="spin" /> : <ArrowRight />}
+            </button>
           </div>
-        )}
-        <small>
-          <ShieldCheck /> Hanya repositori publik. FairShare tidak menyimpan isi kode.
-        </small>
-      </form>
+          {manual && (
+            <div className="fields custom">
+              <label>
+                Mulai (UTC)
+                <input type="date" value={start} onChange={(e) => setStart(e.target.value)} required />
+              </label>
+              <label>
+                Selesai (UTC)
+                <input
+                  type="date"
+                  value={end}
+                  min={start}
+                  onChange={(e) => setEnd(e.target.value)}
+                  required
+                />
+              </label>
+              {invalid && <small role="alert">Pilih rentang yang valid, maksimal 366 hari.</small>}
+            </div>
+          )}
+          <p className="form-note">
+            Hanya repositori publik. FairShare membaca riwayat commit, bukan isi berkas kode.
+          </p>
+        </form>
+      </section>
       <section className="demo">
-        <div className="row">
-          <h2>Coba repositori demo</h2>
+        <div className="demo-heading">
+          <div>
+            <h2>Repositori contoh</h2>
+            <p className="section-copy">Pilih contoh untuk membuka laporan analisis.</p>
+          </div>
           <label className="toggle">
             <input type="checkbox" checked={fixture} onChange={(e) => setFixture(e.target.checked)} />
             Data simulasi
           </label>
         </div>
-        <p>
-          {fixture ? 'Contoh buatan, tanpa akses GitHub. ' : 'PBP-F-F01 · '}
-          {manual
-            ? 'Mengikuti tanggal manual di atas.'
-            : 'Periode historis 90 hari hingga commit terakhir.'}
-        </p>
-        <div className="grid3">
-          {options.map(({ name, image: Icon, detail }, i) => (
-            <button className="card sample" disabled={busy || invalid} key={name} onClick={() => run(i)}>
-              <span className="tile">
-                <Icon />
+        <div className="sample-list">
+          <div className="sample-columns" aria-hidden="true">
+            <span />
+            <span>Repositori</span>
+            <span>Jenis</span>
+            <span>Periode</span>
+            <span>Aksi</span>
+          </div>
+          {options.map(({ name, detail, path, icon: Icon, kindIcon: KindIcon }, i) => (
+            <button
+              className={'sample-row' + (i === 2 ? ' featured' : '')}
+              aria-label={'Analisis contoh ' + name}
+              disabled={busy || invalid}
+              key={name}
+              onClick={() => run(i)}
+            >
+              <span className="repo-icon"><Icon aria-hidden="true" /></span>
+              <span className="repo-identity">
+                <strong>{name}</strong>
+                <small>{path}</small>
               </span>
-              <span>
-                {name}
-                <small>{detail}</small>
+              <span className="repo-kind">
+                <KindIcon aria-hidden="true" />
+                {detail}
               </span>
-              {busy && target === i ? <LoaderCircle className="spin" /> : <ArrowUpRight />}
+              <span className="repo-period">
+                {fixture ? 'Simulasi' : manual ? 'Periode pilihan' : '90 hari'}
+              </span>
+              <span className="repo-action">
+                {busy && target === i ? 'Memuat' : 'Analisis'}
+                {busy && target === i ? (
+                  <LoaderCircle className="spin" aria-hidden="true" />
+                ) : (
+                  <ArrowRight aria-hidden="true" />
+                )}
+              </span>
             </button>
           ))}
         </div>
+        {fixture && <p className="demo-note">Data sintetis; tidak ada permintaan ke GitHub.</p>}
       </section>
       {busy && (
         <div className="toast" role="status">

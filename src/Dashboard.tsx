@@ -1,18 +1,15 @@
 import { useState } from 'react'
-import {
-  ArrowLeft,
-  CalendarDays,
-  Clock3,
-  GitBranch,
-  GitCommitHorizontal,
-  GitMerge,
-  Info,
-  Users,
-} from 'lucide-react'
+import { ArrowLeft, GitCommitHorizontal } from 'lucide-react'
 import type { Analysis, Stats } from '../contract'
 import { date, time } from './Shared'
 
-const palette = ['#5748ee', '#14a99a', '#feb357', '#a78bfa', '#b6bfd4']
+const palette = [
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+]
 const share = (count: number, total: number) =>
   (count / total).toLocaleString('id-ID', { style: 'percent', maximumFractionDigits: 1 })
 
@@ -23,7 +20,7 @@ function Trend({ daily }: Pick<Stats, 'daily'>) {
   const peak = Math.ceil(max / 2) * 2
   const ticks = Math.min(values.length, 4)
   return (
-    <section className="card chart">
+    <section className="panel chart">
       <div className="row">
         <h2>Commit harian</h2>
         <small>UTC</small>
@@ -35,9 +32,17 @@ function Trend({ daily }: Pick<Stats, 'daily'>) {
           </span>
         ))}
         {values.map(([d, n], i) => (
-          <div key={d} onMouseEnter={() => setActive(i)} className="column">
+          <button
+            type="button"
+            key={d}
+            onMouseEnter={() => setActive(i)}
+            onFocus={() => setActive(i)}
+            onBlur={() => setActive(undefined)}
+            aria-label={date(d) + ' · ' + n + ' commit'}
+            className="column"
+          >
             <i style={{ height: (n / peak) * 100 + '%' }} />
-          </div>
+          </button>
         ))}
         {active !== undefined && values[active] && (
           <output
@@ -84,45 +89,44 @@ function Breakdown({ stats }: { stats: Stats }) {
   const unknown = members.filter((m) => m.kind === 'unknown').reduce((n, m) => n + m.count, 0)
   const parts = linked.slice(0, 4).map(({ login, count }) => ({ login, count }))
   const rest = total - parts.reduce((n, m) => n + m.count, 0)
-  if (rest) parts.push({ login: linked.length > 4 ? 'Lainnya' : 'Tak terhubung', count: rest })
-  const stops = parts.map(({ count }, i) => {
-    const start = parts.slice(0, i).reduce((n, m) => n + m.count, 0)
-    return palette[i] + ' ' + (100 * start) / total + '% ' + (100 * (start + count)) / total + '%'
-  })
+  if (rest)
+    parts.push({
+      login: linked.length > 4 ? 'Lainnya / tak terhubung' : 'Tak terhubung',
+      count: rest,
+    })
   return (
     <>
       <div className="charts">
         <Trend daily={stats.daily} />
-        <section className="card chart">
-          <h2>Distribusi commit</h2>
-          <div className="distribution">
-            <div
-              className="ring"
-              aria-hidden="true"
-              style={{ background: 'conic-gradient(' + stops.join(',') + ')' }}
-            >
-              <span>
-                {total}
-                <small>commit</small>
-              </span>
-            </div>
-            <div className="grow">
-              {parts.map((m, i) => (
-                <div className="legend" key={i}>
-                  <i style={{ background: palette[i] }} />
-                  {m.login}
-                  <strong>{share(m.count, total)}</strong>
-                </div>
-              ))}
-            </div>
+        <section className="panel chart distribution-chart">
+          <div className="row chart-title">
+            <h2>Bagian commit</h2>
+            <span>{total} total</span>
+          </div>
+          <div className="share-stack" aria-hidden="true">
+            {parts.map((m, i) => (
+              <span
+                key={m.login}
+                style={{ width: ((m.count / total) * 100).toFixed(1) + '%', background: palette[i] }}
+              />
+            ))}
+          </div>
+          <div className="share-legend">
+            {parts.map((m, i) => (
+              <div className="legend-row" key={m.login}>
+                <i style={{ background: palette[i] }} aria-hidden="true" />
+                <span>{m.login}</span>
+                <strong>{share(m.count, total)}</strong>
+              </div>
+            ))}
           </div>
         </section>
       </div>
-      <div className="card breakdown">
+      <section className="breakdown">
         <h2>Rincian kontributor</h2>
         <p>
-          Porsi = commit akun dibagi seluruh commit unik dalam sampel, termasuk bot dan author tak
-          terhubung.
+        Persentase menunjukkan bagian commit untuk tiap akun dari seluruh commit unik, termasuk bot
+        dan akun yang tidak terhubung.
         </p>
         <div className="scroll">
           <table>
@@ -131,21 +135,30 @@ function Breakdown({ stats }: { stats: Stats }) {
                 <th>Akun GitHub</th>
                 <th>Jenis</th>
                 <th>Commit</th>
-                <th>Porsi</th>
+                <th>Persentase</th>
               </tr>
             </thead>
             <tbody>
               {linked.map((m) => (
                 <tr key={m.id}>
-                  <th scope="row">
-                    <b className="initial">{m.login[0]?.toUpperCase()}</b>
-                    {m.login}
-                  </th>
+                  <th scope="row">{m.login}</th>
                   <td data-label="Jenis">{m.kind === 'bot' ? 'Bot' : 'Pengguna'}</td>
                   <td data-label="Commit">{m.count}</td>
-                  <td data-label="Porsi">
-                    <meter min="0" max={total} value={m.count} />
-                    {share(m.count, total)}
+                  <td data-label="Persentase">
+                    <span className="contribution-cell">
+                      <span
+                        className="contribution-meter"
+                        role="meter"
+                        aria-label={`Bagian commit ${m.login}`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={(m.count / total) * 100}
+                        aria-valuetext={share(m.count, total)}
+                      >
+                        <span style={{ width: `${((m.count / total) * 100).toFixed(1)}%` }} />
+                      </span>
+                      <span>{share(m.count, total)}</span>
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -158,7 +171,7 @@ function Breakdown({ stats }: { stats: Stats }) {
             terpisah dan tidak dihitung sebagai akun.
           </p>
         )}
-      </div>
+      </section>
     </>
   )
 }
@@ -171,29 +184,22 @@ export function Dashboard({ analysis: a, back }: { analysis: Analysis; back: () 
     .filter(([, n]) => n > 0)
     .sort((a, b) => b[1] - a[1])
   const metrics = [
-    { icon: GitCommitHorizontal, label: 'Commit unik', value: stats.total },
-    { icon: Users, label: 'Kontributor', value: users.length },
-    { icon: CalendarDays, label: 'Hari aktif', value: days.length },
-    { icon: GitMerge, label: 'Commit merge', value: stats.merges },
+    { label: 'Commit unik', value: stats.total },
+    { label: 'Kontributor', value: users.length },
+    { label: 'Hari aktif', value: days.length },
+    { label: 'Commit merge', value: stats.merges },
   ]
   return (
     <>
       <button className="back" onClick={back}>
         <ArrowLeft />
-        Analisis baru
+        Kembali ke analisis
       </button>
       <h1>{a.repos.length > 1 ? 'Ringkasan kontribusi' : a.repos[0].name}</h1>
       <div className="meta">
         {a.fixture && <b className="tag">Data simulasi</b>}
-        {a.historical && <b className="tag">Historis</b>}
-        <small>
-          <CalendarDays />
-          {date(a.start)} – {date(a.end)} UTC
-        </small>
-        <small>
-          <Clock3 />
-          Sinkronisasi {time(a.syncedAt)}
-        </small>
+        <small>{date(a.start)} – {date(a.end)} UTC</small>
+        <small>Sinkronisasi {time(a.syncedAt)}</small>
       </div>
       {a.repos.map(
         (r) =>
@@ -206,7 +212,8 @@ export function Dashboard({ analysis: a, back }: { analysis: Analysis; back: () 
       {a.repos.length > 1 && (
         <div className="tabs">
           <button aria-pressed={index === -1} onClick={() => select(-1)}>
-            Gabungan · {a.combined.total}
+            <span>Gabungan</span>
+            <small>{a.combined.total} commit</small>
           </button>
           {a.repos.map((r, i) => (
             <button
@@ -215,28 +222,25 @@ export function Dashboard({ analysis: a, back }: { analysis: Analysis; back: () 
               aria-pressed={index === i}
               onClick={() => select(i)}
             >
-              {r.name} · {r.error ? 'Gagal' : r.stats.total}
+              <span>{r.name}</span>
+              <small>{r.error ? 'Gagal' : r.stats.total + ' commit'}</small>
             </button>
           ))}
         </div>
       )}
-      <div className="meta">
+      <div className="repo-meta">
         {(repo ? [repo] : a.repos)
           .filter((r) => !r.error)
           .map((r) => (
             <small key={r.name}>
-              <GitBranch />
               {r.name} / {r.branch} · Sampel {r.stats.total} commit{' '}
-              {r.truncated && <b className="tag">Sampel terpotong</b>}
+              {r.truncated && <b className="tag warning">Sampel terpotong</b>}
             </small>
           ))}
       </div>
       <div className="metrics">
-        {metrics.map(({ icon: Icon, label, value }) => (
-          <div key={label} className="card">
-            <span className="tile">
-              <Icon />
-            </span>
+        {metrics.map(({ label, value }) => (
+          <div key={label} className="metric">
             <div>
               {label}
               <strong>{value}</strong>
@@ -244,19 +248,23 @@ export function Dashboard({ analysis: a, back }: { analysis: Analysis; back: () 
           </div>
         ))}
       </div>
+      <p className="disclaimer">
+        Setiap commit dihitung satu kali. Jumlah commit tidak menunjukkan jam kerja, kualitas, atau
+        besarnya kontribusi. Aktivitas di luar GitHub dicatat terpisah.
+      </p>
       {stats.total ? (
         <>
           <div className="insight">
-            <Info />
+            <strong>Puncak harian</strong>
             <span>
-              Puncak harian mencapai <b>{days[0]?.[1]} commit</b> pada {days[0] && date(days[0][0])}.
+              <b>{days[0]?.[1]} commit</b> pada {days[0] && date(days[0][0])}.
               Hanya akun pengguna yang dihitung sebagai kontributor.
             </span>
           </div>
           <Breakdown stats={stats} />
         </>
       ) : (
-        <div className="card empty">
+        <div className="empty-state">
           <GitCommitHorizontal />
           <h2>Tidak ada commit</h2>
           <p>Coba rentang tanggal lain untuk repositori ini.</p>
@@ -265,11 +273,6 @@ export function Dashboard({ analysis: a, back }: { analysis: Analysis; back: () 
           </button>
         </div>
       )}
-      <p>
-        Setiap SHA dihitung sekali dan akun dicocokkan melalui ID GitHub. Jumlah commit tidak mengukur
-        jam kerja, kualitas, atau keadilan. Anggota yang tidak muncul mungkin berkontribusi lewat cara
-        lain.
-      </p>
     </>
   )
 }

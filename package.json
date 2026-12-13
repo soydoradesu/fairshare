@@ -15,7 +15,6 @@
     "bundle": "bash scripts/bundle.sh"
   },
   "devDependencies": {
-    "@fontsource-variable/inter": "5.2.8",
     "@types/node": "24.10.8",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
